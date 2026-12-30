@@ -1,7 +1,8 @@
 /* ==========================================================================
    ApexStruct Studio — Reusable UI Component Library
    Header, Navigation, Buttons, Cards, Forms, Modals, Tables, Timelines,
-   Tabs, Accordions, Steppers, Alerts, Toasts, Dropdowns & Footer
+   Tabs, Accordions, Steppers, Alerts, Toasts, Floating WhatsApp/Feedback,
+   Dropdowns & Footer
    ========================================================================== */
 
 /* ==========================================================================
@@ -1785,7 +1786,7 @@
 
 .toast-container {
   position: fixed;
-  bottom: var(--space-6);
+  bottom: 92px;
   right: var(--space-6);
   z-index: var(--z-toast);
   display: flex;
@@ -1885,7 +1886,197 @@
 .avatar-xl { width: 76px; height: 76px; font-size: var(--text-2xl); }
 
 /* ==========================================================================
-   14. Global Site Footer & Back-to-Top
+   14. Floating WhatsApp Chat & Quick Feedback Widget
+   ========================================================================== */
+
+.floating-chat-wrap {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: calc(var(--z-popover) + 10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.wa-fab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.78rem 1.2rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  box-shadow: 0 12px 28px rgba(22, 163, 74, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring),
+              box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.wa-fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 16px 34px rgba(22, 163, 74, 0.54);
+}
+
+.wa-fab svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.wa-fab-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--radius-full);
+  border: 2px solid #22c55e;
+  opacity: 0;
+  pointer-events: none;
+  animation: pulseRing 2.6s ease-out infinite;
+}
+
+.wa-popover {
+  width: min(350px, calc(100vw - 2rem));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  display: none;
+  transform-origin: bottom right;
+  animation: scaleIn var(--dur-fast) var(--ease-spring);
+}
+
+.wa-popover.is-open {
+  display: block;
+}
+
+.wa-popover-header {
+  background: linear-gradient(135deg, #0b1929 0%, #0f4c3a 100%);
+  color: #ffffff;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.wa-popover-header strong {
+  display: block;
+  color: #ffffff;
+  font-size: var(--text-sm);
+}
+
+.wa-popover-header span {
+  display: block;
+  color: #bbf7d0;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+}
+
+.wa-popover-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wa-tab-btn {
+  padding: 0.65rem;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  transition: all var(--dur-fast) var(--ease-standard);
+}
+
+.wa-tab-btn.is-active {
+  color: #16a34a;
+  border-bottom-color: #16a34a;
+  background: var(--bg-surface);
+}
+
+.wa-popover-body {
+  padding: var(--space-4) var(--space-5);
+}
+
+.wa-quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+
+.wa-quick-chip {
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-default);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  transition: all var(--dur-fast) var(--ease-standard);
+}
+
+.wa-quick-chip:hover {
+  border-color: #16a34a;
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.star-rating {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+
+.star-btn {
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--border-strong);
+  transition: transform var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast);
+}
+
+.star-btn.is-lit,
+.star-btn:hover {
+  color: #f59e0b;
+  transform: scale(1.12);
+}
+
+@media (max-width: 560px) {
+  .floating-chat-wrap {
+    bottom: var(--space-4);
+    right: var(--space-4);
+  }
+
+  .wa-fab-label {
+    display: none;
+  }
+
+  .wa-fab {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .toast-container {
+    bottom: 82px;
+  }
+}
+
+@media print {
+  .floating-chat-wrap {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   15. Global Site Footer & Back-to-Top
    ========================================================================== */
 
 .site-footer {
@@ -1910,6 +2101,23 @@
 }
 
 .footer-brand .brand-name {
+  color: #ffffff;
+}
+
+.footer-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
+
+.footer-contact-list a {
+  color: #fde68a;
+}
+
+.footer-contact-list a:hover {
   color: #ffffff;
 }
 
