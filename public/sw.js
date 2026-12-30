@@ -1,10 +1,10 @@
-/* ==========================================================================
-   ApexStruct Studio — Progressive Web App Service Worker (v2)
+﻿/* ==========================================================================
+   ApexStruct Studio â€” Progressive Web App Service Worker (v2)
    Bumped to v2 so installed PC & mobile apps automatically pull the new
    CAD Pro colouring system, 26+ object library & multi-part 3D Viewer!
    ========================================================================== */
 
-const CACHE_VERSION = "apexstruct-pwa-v2";
+const CACHE_VERSION = "apexstruct-pwa-v4";
 const OFFLINE_URL = "./offline.html";
 
 const PRECACHE_URLS = [
@@ -106,7 +106,7 @@ self.addEventListener("fetch", (event) => {
           const cachedPage = await caches.match(request, { ignoreSearch: true });
           if (cachedPage) return cachedPage;
           const fallback = await caches.match(OFFLINE_URL);
-          return fallback || new Response("Offline — please reconnect to view this page.", { status: 503 });
+          return fallback || new Response("Offline â€” please reconnect to view this page.", { status: 503 });
         })
     );
     return;
