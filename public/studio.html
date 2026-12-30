@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2D Floor Plan &amp; CAD Studio — ApexStruct Studio</title>
-  <meta name="description" content="Browser-native 2D architectural floor plan designer with snap-to-grid walls, rooms, doors, windows, structural columns, stairs, dimensions, PNG/JSON export, and live area calculations." />
+  <meta name="description" content="Browser-native 2D architectural floor plan designer with snap-to-grid walls, rooms, doors, windows, structural columns, stairs, dimensions, PNG/JSON export, 3D orbit viewing, and live area calculations." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -55,6 +55,7 @@
           </label>
           <button type="button" class="btn btn-outline btn-xs" id="cad-export-json">Save JSON</button>
           <button type="button" class="btn btn-secondary btn-xs" id="cad-export-png">Export PNG</button>
+          <a href="viewer3d.html" class="btn btn-success btn-xs" title="Orbit your 2D floor plan in interactive 3D">View in 3D &rarr;</a>
           <button type="button" class="btn btn-primary btn-xs" id="cad-send-boq">Estimate Cost &rarr;</button>
         </div>
       </div>
@@ -183,7 +184,7 @@
       <div class="cad-statusbar">
         <span>SCALE: <strong>1m = 40px</strong> • METRIC (m / m²)</span>
         <span>AUTOSAVE: <strong>ACTIVE (LOCAL)</strong></span>
-        <span>TIP: Click <strong>Estimate Cost &rarr;</strong> to send your exact floor area to the BOQ Calculator</span>
+        <span>TIP: Click <strong>View in 3D &rarr;</strong> to orbit your plan from every angle</span>
       </div>
     </section>
   </main>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Orbit &amp; Elevation Viewer — ApexStruct Studio</title>
+  <meta name="description" content="Inspect your ApexStruct 2D floor plans in interactive 3D from any angle — orbit 360°, view architectural elevations, extrude multiple storeys, adjust sun shading, and export PNG or .OBJ models." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="cad-shell" aria-label="Interactive 3D Orbit and Elevation Viewer">
+      <!-- Top Viewer Action Toolbar -->
+      <div class="cad-topbar">
+        <div class="cad-topbar-group">
+          <span class="badge badge-brand">3D ORBIT VIEWER</span>
+          <a href="studio.html" class="btn btn-outline btn-xs">&larr; Back to 2D CAD</a>
+          <button type="button" class="btn btn-outline btn-xs" id="v3d-reload-studio" title="Reload latest autosaved 2D floor plan">
+            Sync 2D Plan
+          </button>
+          <select id="v3d-template-select" class="form-select" style="width:auto;padding:4px 10px;font-size:12px;" aria-label="Load 3D sample template">
+            <option value="">Sample Model...</option>
+            <option value="villa">Modern 3BR Courtyard Villa</option>
+            <option value="office">Commercial Office Suite</option>
+          </select>
+        </div>
+
+        <div class="cad-topbar-group">
+          <select id="v3d-render-mode" class="form-select" style="width:auto;padding:4px 10px;font-size:12px;" aria-label="3D render mode">
+            <option value="solid" selected>Mode: Solid Shaded</option>
+            <option value="wireframe">Mode: Blueprint Wireframe</option>
+            <option value="xray">Mode: X-Ray Glass</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-xs" id="v3d-bg-toggle" title="Toggle dark blueprint or daylight backdrop">
+            Day / Night
+          </button>
+          <button type="button" class="btn btn-outline btn-xs" id="v3d-spin-btn" title="Auto-rotate 360° turntable">
+            Auto-Orbit
+          </button>
+        </div>
+
+        <div class="cad-topbar-group">
+          <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="v3d-import-json" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-secondary btn-xs" id="v3d-export-png">Export PNG</button>
+          <button type="button" class="btn btn-primary btn-xs" id="v3d-export-obj" title="Export 3D mesh for Blender, SketchUp, AutoCAD or Windows 3D Viewer">
+            Export .OBJ
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 3-Pane 3D Workspace -->
+      <div class="cad-workspace">
+        <!-- Left Camera Angle Preset Rail -->
+        <aside class="cad-toolrail" aria-label="Camera angle presets">
+          <button type="button" class="cad-tool-btn is-active" data-v3d-preset="iso" title="3/4 Isometric perspective view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>
+            <span>Iso</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="top" title="Top-down orthographic plan view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></svg>
+            <span>Top</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="front" title="Front elevation view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="13"/><path d="M2 7h20M9 20v-5h6v5"/></svg>
+            <span>Front</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="back" title="Rear elevation view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="13"/><path d="M8 11h3v3H8zM13 11h3v3h-3z"/></svg>
+            <span>Back</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="left" title="Left side elevation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V8l12-4v16H6Z"/><path d="M6 12h12"/></svg>
+            <span>Left</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="right" title="Right side elevation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V8L6 4v16h12Z"/><path d="M6 12h12"/></svg>
+            <span>Right</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-v3d-preset="birds" title="Elevated bird's-eye angle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m12 3 4 9-4 9-4-9 4-9Z"/></svg>
+            <span>Bird</span>
+          </button>
+        </aside>
+
+        <!-- Central 3D Canvas Stage -->
+        <div class="cad-stage" id="v3d-stage">
+          <canvas id="v3d-canvas" aria-label="Interactive 3D architectural model canvas"></canvas>
+
+          <div class="cad-hud">
+            <span class="cad-hud-chip" id="v3d-hud-angles">YAW: 42° • PITCH: 28° • PERSP</span>
+            <span class="cad-hud-chip">DRAG TO ORBIT • SCROLL TO ZOOM</span>
+          </div>
+
+          <div class="cad-zoom-controls">
+            <button type="button" id="v3d-zoom-out" aria-label="Zoom out">&minus;</button>
+            <button type="button" data-v3d-preset="iso" title="Reset camera to Isometric">Reset</button>
+            <button type="button" id="v3d-zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+
+        <!-- Right 3D Extrusion & Lighting Inspector -->
+        <aside class="cad-inspector" aria-label="3D model settings and metrics">
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Model Summary</span></div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Source</span>
+              <strong class="mono text-brand truncate" style="max-width:150px;" id="v3d-stat-source">Loading...</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Footprint</span>
+              <strong class="mono" id="v3d-stat-footprint">0m × 0m</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Total Height</span>
+              <strong class="mono" id="v3d-stat-height">3.0 m</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Gross Area</span>
+              <strong class="mono text-success" id="v3d-stat-area">0.0 m²</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Geometry</span>
+              <strong class="mono" id="v3d-stat-faces">0 faces</strong>
+            </div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Building Extrusion</span></div>
+
+            <div class="form-group mb-4">
+              <label class="form-label text-xs" for="v3d-wall-height">
+                <span>Floor-to-Ceiling Height</span>
+                <span class="hint-inline" id="v3d-wall-height-val">3.0 m</span>
+              </label>
+              <input type="range" id="v3d-wall-height" class="form-range" min="2.4" max="5.0" step="0.1" value="3.0" />
+            </div>
+
+            <div class="form-group mb-4">
+              <label class="form-label text-xs" for="v3d-floors">
+                <span>Stacked Storeys / Floors</span>
+                <span class="hint-inline" id="v3d-floors-val">1 Storey</span>
+              </label>
+              <input type="range" id="v3d-floors" class="form-range" min="1" max="8" step="1" value="1" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label text-xs" for="v3d-sun-angle">
+                <span>Sun Azimuth Angle</span>
+                <span class="hint-inline" id="v3d-sun-val">48°</span>
+              </label>
+              <input type="range" id="v3d-sun-angle" class="form-range" min="0" max="360" step="2" value="48" />
+            </div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Visibility &amp; Projection</span></div>
+            <div class="flex flex-col gap-2">
+              <label class="cad-layer-row">
+                <span>Roof Slab &amp; Parapet</span>
+                <input type="checkbox" id="v3d-roof-toggle" />
+              </label>
+              <label class="cad-layer-row">
+                <span>Furniture Blocks</span>
+                <input type="checkbox" id="v3d-furn-toggle" checked />
+              </label>
+              <label class="cad-layer-row">
+                <span>Ground Grid &amp; Axes</span>
+                <input type="checkbox" id="v3d-grid-toggle" checked />
+              </label>
+              <label class="cad-layer-row">
+                <span>Orthographic Elevation</span>
+                <input type="checkbox" id="v3d-ortho-toggle" />
+              </label>
+            </div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Next Steps</span></div>
+            <div class="flex flex-col gap-2">
+              <a href="studio.html" class="btn btn-outline btn-sm btn-block">Edit Floor Plan in 2D</a>
+              <a href="calculator.html" class="btn btn-primary btn-sm btn-block">Estimate Full BOQ Cost</a>
+              <a href="contact.html" class="btn btn-soft btn-sm btn-block">Send to Our Engineers</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <div class="cad-statusbar">
+        <span>ENGINE: <strong>PURE HTML5 CANVAS 3D</strong> • ZERO EXTERNAL LIBRARIES</span>
+        <span>TIP: Turn <strong>Roof Slab</strong> off to inspect inside every room from above</span>
+        <span>EXPORT: <strong>.OBJ</strong> opens directly in Blender, SketchUp &amp; AutoCAD</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/viewer3d.js"></script>
+</body>
+</html>
