@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Request a Quote &amp; Book Consultation — ApexStruct Studio</title>
-  <meta name="description" content="Launch our 4-step RFQ wizard to attach site surveys or CAD blueprints, specify your project scope, and schedule a consultation with ApexStruct engineers." />
+  <meta name="description" content="Launch our 4-step RFQ wizard to attach site surveys or CAD blueprints, specify your project scope, chat on WhatsApp, or schedule a consultation with ApexStruct engineers." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -22,7 +22,7 @@
         </div>
         <span class="eyebrow">Start a Commission</span>
         <h1 class="mt-2">Request a Quote or Book an Engineering Review</h1>
-        <p>Complete our quick 4-step intake wizard. Our Lead Architect and Chief Quantity Surveyor respond to every qualified inquiry within one business day.</p>
+        <p>Complete our quick 4-step intake wizard, email us directly at <strong>cointechke@gmail.com</strong>, or message our desk instantly on WhatsApp at <strong>+254 745 453 169</strong>.</p>
       </div>
     </section>
 
@@ -161,7 +161,7 @@
                     <div class="form-grid">
                       <div class="form-group">
                         <label class="form-label" for="rfq-name">Full Name <span class="req">*</span></label>
-                        <input type="text" id="rfq-name" class="form-control" placeholder="Jane Doe" required />
+                        <input type="text" id="rfq-name" class="form-control" placeholder="Your full name" required />
                       </div>
                       <div class="form-group">
                         <label class="form-label" for="rfq-company">Company / Organization</label>
@@ -173,7 +173,7 @@
                       </div>
                       <div class="form-group">
                         <label class="form-label" for="rfq-phone">Phone / WhatsApp <span class="req">*</span></label>
-                        <input type="tel" id="rfq-phone" class="form-control" placeholder="+254 700 000 000" required />
+                        <input type="tel" id="rfq-phone" class="form-control" placeholder="+254 745 453 169" required />
                       </div>
                       <div class="form-group">
                         <label class="form-label" for="rfq-date">Preferred Consultation Date</label>
@@ -182,6 +182,7 @@
                       <div class="form-group">
                         <label class="form-label" for="rfq-mode">Meeting Format</label>
                         <select id="rfq-mode" class="form-select">
+                          <option value="WhatsApp Chat / Call">WhatsApp Chat / Call</option>
                           <option value="Video Call (Zoom / Meet)">Video Call (Zoom / Meet)</option>
                           <option value="In-Studio Meeting (HQ)">In-Studio Meeting (HQ)</option>
                           <option value="On-Site Walk-Through">On-Site Walk-Through</option>
@@ -213,8 +214,9 @@
                 <h2>We've Received Your Project Brief</h2>
                 <p class="text-sm text-muted mt-2">Your unique RFQ tracking reference:</p>
                 <div class="badge badge-brand mt-3" id="rfq-ref-code" style="font-size:1.1rem;padding:8px 18px;">RFQ-2026-000</div>
-                <p class="text-sm mt-5 mx-auto" style="max-width:480px;">An ApexStruct Lead Architect will review your scope and follow up within <strong>1 business day</strong> with next steps and a confirmed consultation slot.</p>
+                <p class="text-sm mt-5 mx-auto" style="max-width:480px;">We will review your scope and follow up within <strong>1 business day</strong>. Need an instant reply? Chat with us directly on WhatsApp below.</p>
                 <div class="flex flex-wrap justify-center gap-3 mt-6">
+                  <a href="https://wa.me/254745453169?text=Hello%20ApexStruct%20Studio%2C%20I%20just%20submitted%20a%20project%20RFQ%20on%20your%20website." target="_blank" rel="noopener noreferrer" class="btn btn-success">Chat on WhatsApp</a>
                   <a href="portfolio.html" class="btn btn-outline">Browse Portfolio</a>
                   <a href="calculator.html" class="btn btn-primary">Run BOQ Estimate</a>
                 </div>
@@ -222,17 +224,31 @@
             </div>
           </div>
 
-          <!-- Right Sidebar: Direct Offices -->
+          <!-- Right Sidebar: Direct Contact, WhatsApp & Offices -->
           <aside class="flex flex-col gap-4">
             <div class="card card-blueprint">
               <div class="card-body">
                 <span class="badge badge-brand mb-3">Direct Response SLA</span>
-                <h4>Speak With a Principal Engineer</h4>
-                <p class="text-xs mt-2">Every inquiry goes straight to our technical desk — no automated sales call centers.</p>
+                <h4>Talk Directly With Our Desk</h4>
+                <p class="text-xs mt-2">Reach us anytime via WhatsApp, phone, or email for quotes, site visits, or project feedback.</p>
                 <div class="mt-4 flex flex-col gap-2 text-xs mono">
-                  <span>Email: studio@apexstruct.com</span>
-                  <span>Phone: +254 20 555 0194</span>
+                  <span>Email: <a href="mailto:cointechke@gmail.com" style="color:#fde68a;">cointechke@gmail.com</a></span>
+                  <span>Phone: <a href="tel:+254745453169" style="color:#fde68a;">+254 745 453 169</a></span>
+                  <span>Local: 0745 453 169</span>
                   <span>Response: &lt; 24 business hours</span>
+                </div>
+                <div class="flex flex-col gap-2 mt-5">
+                  <a
+                    href="https://wa.me/254745453169?text=Hello%20ApexStruct%20Studio%2C%20I%20would%20like%20to%20discuss%20a%20construction%20design%20project."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-success btn-block"
+                  >
+                    Chat on WhatsApp
+                  </a>
+                  <a href="mailto:cointechke@gmail.com?subject=ApexStruct%20Project%20Inquiry" class="btn btn-outline-light btn-block btn-sm">
+                    Send Direct Email
+                  </a>
                 </div>
               </div>
             </div>
@@ -260,8 +276,8 @@
           </div>
           <p class="text-xs text-muted mt-1">${escapeHtml(o.address)}</p>
           <div class="office-meta">
-            <span>${escapeHtml(o.phone)}</span>
-            <span>${escapeHtml(o.email)}</span>
+            <span><a href="tel:${escapeHtml(o.phone.replace(/\s+/g, ""))}">${escapeHtml(o.phone)}</a></span>
+            <span><a href="mailto:${escapeHtml(o.email)}">${escapeHtml(o.email)}</a></span>
             <span>${escapeHtml(o.hours)}</span>
           </div>
         </div>
