@@ -1,7 +1,10 @@
 /* ==========================================================================
-   ApexStruct Studio — Interactive 2D CAD & Floor Plan Canvas Engine
-   Scale: 1 meter = 40 world pixels • Full Undo/Redo, Layers, Snap, Pan/Zoom,
-   Auto Area/Wall Calc, Templates, Blueprint/Paper Themes, JSON/PNG/SVG Export
+   ApexStruct Studio — Interactive 2D CAD & Floor Plan Canvas Engine (Pro)
+   Scale: 1 meter = 40 world pixels
+   Includes: Full Per-Element Colouring & Swatches, 26 Architectural Objects
+   with Custom 2D Symbols, Duplicate (Ctrl+D), Undo/Redo, Layers, Snap,
+   Pan/Zoom, Templates, Blueprint/Paper Themes, Auto Area/Wall Calc,
+   JSON/PNG Export & Full Sync to 3D Orbit Viewer
    ========================================================================== */
 
 import { downloadFile, escapeHtml, formatMoney, showToast } from "../core/ui.js";
@@ -10,111 +13,190 @@ const PPM = 40; // World pixels per meter
 const STORAGE_KEY = "apex_cad_autosave_v1";
 const MAX_HISTORY = 60;
 
-/* Preset Architectural Templates (world coordinates in meters * PPM) */
+/* Architectural Paint & Material Swatches (synced directly to 3D Viewer) */
+export const ARCH_SWATCHES = [
+  { name: "Concrete", hex: "#cbd5e1" },
+  { name: "Marble White", hex: "#f1f5f9" },
+  { name: "Warm Timber", hex: "#b47b44" },
+  { name: "Terracotta", hex: "#c2410c" },
+  { name: "Slate Blue", hex: "#335c7d" },
+  { name: "Ocean Glass", hex: "#0ea5e9" },
+  { name: "Sage Green", hex: "#4d7c5f" },
+  { name: "Lawn Green", hex: "#22c55e" },
+  { name: "Pool Aqua", hex: "#06b6d4" },
+  { name: "Gold Accent", hex: "#d97706" },
+  { name: "Charcoal", hex: "#334155" },
+  { name: "Blush Sand", hex: "#d6b89c" }
+];
+
+/* 26 Categorized Architectural & Lifestyle Objects (size in meters) */
+export const OBJECT_PRESETS = {
+  // Living & Lounge
+  sofa: { label: "L-Sofa / 3-Seater", category: "Living", w: 2.6, h: 1.0, color: "#475569" },
+  armchair: { label: "Armchair", category: "Living", w: 0.9, h: 0.9, color: "#64748b" },
+  coffeeTable: { label: "Coffee Table", category: "Living", w: 1.2, h: 0.65, color: "#9a6b3e" },
+  tvUnit: { label: "TV Console", category: "Living", w: 2.0, h: 0.45, color: "#1e293b" },
+  rug: { label: "Area Rug", category: "Living", w: 3.0, h: 2.0, color: "#b89f82" },
+
+  // Bedroom
+  kingBed: { label: "King Bed", category: "Bedroom", w: 2.0, h: 2.1, color: "#e2e8f0" },
+  bed: { label: "Queen Bed", category: "Bedroom", w: 1.8, h: 2.0, color: "#e2e8f0" },
+  wardrobe: { label: "Wardrobe Closet", category: "Bedroom", w: 2.0, h: 0.65, color: "#8c6239" },
+
+  // Kitchen & Dining
+  table: { label: "Dining Table 6p", category: "Kitchen", w: 2.0, h: 1.0, color: "#9a6b3e" },
+  island: { label: "Kitchen Island", category: "Kitchen", w: 2.4, h: 0.85, color: "#e2e8f0" },
+  fridge: { label: "Double Fridge", category: "Kitchen", w: 0.9, h: 0.75, color: "#94a3b8" },
+  stove: { label: "4-Burner Stove", category: "Kitchen", w: 0.75, h: 0.65, color: "#334155" },
+  sink: { label: "Kitchen Sink", category: "Kitchen", w: 1.0, h: 0.6, color: "#cbd5e1" },
+
+  // Bathroom
+  toilet: { label: "Toilet (WC)", category: "Bathroom", w: 0.45, h: 0.7, color: "#f8fafc" },
+  shower: { label: "Shower Stall", category: "Bathroom", w: 1.0, h: 1.0, color: "#bae6fd" },
+  bath: { label: "Bathtub", category: "Bathroom", w: 1.7, h: 0.8, color: "#f1f5f9" },
+  vanity: { label: "Vanity Sink", category: "Bathroom", w: 1.0, h: 0.55, color: "#cbd5e1" },
+
+  // Office & Commercial
+  desk: { label: "Work Desk", category: "Office", w: 1.6, h: 0.8, color: "#9a6b3e" },
+  confTable: { label: "Conference Table", category: "Office", w: 3.2, h: 1.4, color: "#7c5332" },
+  reception: { label: "Reception Desk", category: "Office", w: 2.4, h: 0.75, color: "#335c7d" },
+
+  // Exterior, Landscaping & Site
+  tree: { label: "Tree (Canopy)", category: "Exterior", w: 2.2, h: 2.2, color: "#22c55e" },
+  hedge: { label: "Hedge / Planter", category: "Exterior", w: 2.6, h: 0.7, color: "#15803d" },
+  pool: { label: "Swimming Pool", category: "Exterior", w: 6.0, h: 3.2, color: "#06b6d4" },
+  car: { label: "Car / SUV", category: "Exterior", w: 4.5, h: 1.9, color: "#ef4444" },
+  patio: { label: "Timber Patio Deck", category: "Exterior", w: 4.5, h: 3.0, color: "#b47b44" },
+  solar: { label: "Solar Panel Array", category: "MEP / Roof", w: 3.2, h: 1.8, color: "#1d4ed8" },
+  waterTank: { label: "Water Tank (10kL)", category: "MEP / Roof", w: 1.8, h: 1.8, color: "#0f766e" }
+};
+
+function hexToRgba(hex, alpha = 1) {
+  if (!hex || typeof hex !== "string") return `rgba(56,189,248,${alpha})`;
+  if (hex.startsWith("rgb")) return hex;
+  const clean = hex.replace("#", "");
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+  if (full.length !== 6) return `rgba(56,189,248,${alpha})`;
+  const n = parseInt(full, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/* Preset Architectural Templates with Full Colors & Modern Objects */
 function createVillaTemplate() {
   const m = (v) => v * PPM;
   return [
     // Rooms
-    { id: "rm-1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(6.5), h: m(5.5), label: "Living & Lounge", fill: "rgba(56,189,248,0.12)" },
-    { id: "rm-2", type: "room", layer: "rooms", x: m(6.5), y: m(0), w: m(5.0), h: m(5.5), label: "Kitchen & Dining", fill: "rgba(245,158,11,0.12)" },
-    { id: "rm-3", type: "room", layer: "rooms", x: m(0), y: m(5.5), w: m(4.5), h: m(4.5), label: "Master Suite", fill: "rgba(16,185,129,0.12)" },
-    { id: "rm-4", type: "room", layer: "rooms", x: m(4.5), y: m(5.5), w: m(3.0), h: m(4.5), label: "Master Bath & WIC", fill: "rgba(148,163,184,0.14)" },
-    { id: "rm-5", type: "room", layer: "rooms", x: m(7.5), y: m(5.5), w: m(4.0), h: m(4.5), label: "Bedroom 2", fill: "rgba(168,85,247,0.12)" },
+    { id: "rm-1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(6.5), h: m(5.5), label: "Living & Lounge", color: "#38bdf8" },
+    { id: "rm-2", type: "room", layer: "rooms", x: m(6.5), y: m(0), w: m(5.0), h: m(5.5), label: "Kitchen & Dining", color: "#f59e0b" },
+    { id: "rm-3", type: "room", layer: "rooms", x: m(0), y: m(5.5), w: m(4.5), h: m(4.5), label: "Master Suite", color: "#10b981" },
+    { id: "rm-4", type: "room", layer: "rooms", x: m(4.5), y: m(5.5), w: m(3.0), h: m(4.5), label: "Master Bath & WIC", color: "#94a3b8" },
+    { id: "rm-5", type: "room", layer: "rooms", x: m(7.5), y: m(5.5), w: m(4.0), h: m(4.5), label: "Bedroom 2", color: "#a855f7" },
     // Exterior Walls
-    { id: "w-1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(11.5), y2: m(0), thickness: 0.25 },
-    { id: "w-2", type: "wall", layer: "walls", x1: m(11.5), y1: m(0), x2: m(11.5), y2: m(10), thickness: 0.25 },
-    { id: "w-3", type: "wall", layer: "walls", x1: m(11.5), y1: m(10), x2: m(0), y2: m(10), thickness: 0.25 },
-    { id: "w-4", type: "wall", layer: "walls", x1: m(0), y1: m(10), x2: m(0), y2: m(0), thickness: 0.25 },
+    { id: "w-1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(11.5), y2: m(0), thickness: 0.25, color: "#e2e8f0" },
+    { id: "w-2", type: "wall", layer: "walls", x1: m(11.5), y1: m(0), x2: m(11.5), y2: m(10), thickness: 0.25, color: "#e2e8f0" },
+    { id: "w-3", type: "wall", layer: "walls", x1: m(11.5), y1: m(10), x2: m(0), y2: m(10), thickness: 0.25, color: "#e2e8f0" },
+    { id: "w-4", type: "wall", layer: "walls", x1: m(0), y1: m(10), x2: m(0), y2: m(0), thickness: 0.25, color: "#e2e8f0" },
     // Interior Walls
-    { id: "w-5", type: "wall", layer: "walls", x1: m(0), y1: m(5.5), x2: m(11.5), y2: m(5.5), thickness: 0.15 },
-    { id: "w-6", type: "wall", layer: "walls", x1: m(6.5), y1: m(0), x2: m(6.5), y2: m(5.5), thickness: 0.15 },
-    { id: "w-7", type: "wall", layer: "walls", x1: m(4.5), y1: m(5.5), x2: m(4.5), y2: m(10), thickness: 0.15 },
-    { id: "w-8", type: "wall", layer: "walls", x1: m(7.5), y1: m(5.5), x2: m(7.5), y2: m(10), thickness: 0.15 },
+    { id: "w-5", type: "wall", layer: "walls", x1: m(0), y1: m(5.5), x2: m(11.5), y2: m(5.5), thickness: 0.15, color: "#cbd5e1" },
+    { id: "w-6", type: "wall", layer: "walls", x1: m(6.5), y1: m(0), x2: m(6.5), y2: m(5.5), thickness: 0.15, color: "#cbd5e1" },
+    { id: "w-7", type: "wall", layer: "walls", x1: m(4.5), y1: m(5.5), x2: m(4.5), y2: m(10), thickness: 0.15, color: "#cbd5e1" },
+    { id: "w-8", type: "wall", layer: "walls", x1: m(7.5), y1: m(5.5), x2: m(7.5), y2: m(10), thickness: 0.15, color: "#cbd5e1" },
     // Columns
-    { id: "c-1", type: "column", layer: "structure", x: m(0), y: m(0), size: 0.35 },
-    { id: "c-2", type: "column", layer: "structure", x: m(6.5), y: m(0), size: 0.35 },
-    { id: "c-3", type: "column", layer: "structure", x: m(11.5), y: m(0), size: 0.35 },
-    { id: "c-4", type: "column", layer: "structure", x: m(0), y: m(5.5), size: 0.35 },
-    { id: "c-5", type: "column", layer: "structure", x: m(11.5), y: m(5.5), size: 0.35 },
-    { id: "c-6", type: "column", layer: "structure", x: m(0), y: m(10), size: 0.35 },
-    { id: "c-7", type: "column", layer: "structure", x: m(11.5), y: m(10), size: 0.35 },
+    { id: "c-1", type: "column", layer: "structure", x: m(0), y: m(0), size: 0.35, color: "#d97706" },
+    { id: "c-2", type: "column", layer: "structure", x: m(6.5), y: m(0), size: 0.35, color: "#d97706" },
+    { id: "c-3", type: "column", layer: "structure", x: m(11.5), y: m(0), size: 0.35, color: "#d97706" },
+    { id: "c-4", type: "column", layer: "structure", x: m(0), y: m(5.5), size: 0.35, color: "#d97706" },
+    { id: "c-5", type: "column", layer: "structure", x: m(11.5), y: m(5.5), size: 0.35, color: "#d97706" },
+    { id: "c-6", type: "column", layer: "structure", x: m(0), y: m(10), size: 0.35, color: "#d97706" },
+    { id: "c-7", type: "column", layer: "structure", x: m(11.5), y: m(10), size: 0.35, color: "#d97706" },
     // Doors
-    { id: "d-1", type: "door", layer: "openings", x: m(3.2), y: m(0), width: 1.1, rotation: 0 },
-    { id: "d-2", type: "door", layer: "openings", x: m(3.5), y: m(5.5), width: 0.9, rotation: 0 },
-    { id: "d-3", type: "door", layer: "openings", x: m(8.5), y: m(5.5), width: 0.9, rotation: 0 },
-    { id: "d-4", type: "door", layer: "openings", x: m(4.5), y: m(7.2), width: 0.8, rotation: 90 },
+    { id: "d-1", type: "door", layer: "openings", x: m(3.2), y: m(0), width: 1.1, rotation: 0, color: "#b45309" },
+    { id: "d-2", type: "door", layer: "openings", x: m(3.5), y: m(5.5), width: 0.9, rotation: 0, color: "#b45309" },
+    { id: "d-3", type: "door", layer: "openings", x: m(8.5), y: m(5.5), width: 0.9, rotation: 0, color: "#b45309" },
+    { id: "d-4", type: "door", layer: "openings", x: m(4.5), y: m(7.2), width: 0.8, rotation: 90, color: "#b45309" },
     // Windows
-    { id: "win-1", type: "window", layer: "openings", x: m(1.6), y: m(0), width: 1.8, rotation: 0 },
-    { id: "win-2", type: "window", layer: "openings", x: m(9.0), y: m(0), width: 2.0, rotation: 0 },
-    { id: "win-3", type: "window", layer: "openings", x: m(11.5), y: m(2.8), width: 2.2, rotation: 90 },
-    { id: "win-4", type: "window", layer: "openings", x: m(2.2), y: m(10), width: 2.0, rotation: 0 },
-    { id: "win-5", type: "window", layer: "openings", x: m(9.5), y: m(10), width: 1.8, rotation: 0 },
-    // Furniture
-    { id: "f-1", type: "furniture", layer: "furniture", kind: "sofa", label: "L-Sofa", x: m(1.1), y: m(1.8), w: m(2.6), h: m(1.1), rotation: 0 },
-    { id: "f-2", type: "furniture", layer: "furniture", kind: "table", label: "Dining 6p", x: m(7.6), y: m(2.8), w: m(2.0), h: m(1.0), rotation: 0 },
-    { id: "f-3", type: "furniture", layer: "furniture", kind: "island", label: "Island", x: m(7.6), y: m(0.9), w: m(2.4), h: m(0.85), rotation: 0 },
-    { id: "f-4", type: "furniture", layer: "furniture", kind: "bed", label: "King Bed", x: m(1.1), y: m(6.9), w: m(2.0), h: m(2.1), rotation: 0 },
-    { id: "f-5", type: "furniture", layer: "furniture", kind: "bed", label: "Queen Bed", x: m(8.6), y: m(6.9), w: m(1.8), h: m(2.0), rotation: 0 },
+    { id: "win-1", type: "window", layer: "openings", x: m(1.6), y: m(0), width: 1.8, rotation: 0, color: "#0ea5e9" },
+    { id: "win-2", type: "window", layer: "openings", x: m(9.0), y: m(0), width: 2.0, rotation: 0, color: "#0ea5e9" },
+    { id: "win-3", type: "window", layer: "openings", x: m(11.5), y: m(2.8), width: 2.2, rotation: 90, color: "#0ea5e9" },
+    { id: "win-4", type: "window", layer: "openings", x: m(2.2), y: m(10), width: 2.0, rotation: 0, color: "#0ea5e9" },
+    { id: "win-5", type: "window", layer: "openings", x: m(9.5), y: m(10), width: 1.8, rotation: 0, color: "#0ea5e9" },
+    // Interior Objects
+    { id: "f-rug", type: "furniture", layer: "furniture", kind: "rug", label: "Rug", x: m(1.0), y: m(1.6), w: m(3.6), h: m(2.4), color: "#d6b89c" },
+    { id: "f-1", type: "furniture", layer: "furniture", kind: "sofa", label: "L-Sofa", x: m(1.2), y: m(1.8), w: m(2.6), h: m(1.0), color: "#335c7d" },
+    { id: "f-ct", type: "furniture", layer: "furniture", kind: "coffeeTable", label: "Table", x: m(1.9), y: m(3.0), w: m(1.2), h: m(0.65), color: "#9a6b3e" },
+    { id: "f-tv", type: "furniture", layer: "furniture", kind: "tvUnit", label: "TV", x: m(1.6), y: m(4.7), w: m(2.0), h: m(0.45), color: "#1e293b" },
+    { id: "f-2", type: "furniture", layer: "furniture", kind: "table", label: "Dining 6p", x: m(7.6), y: m(2.8), w: m(2.0), h: m(1.0), color: "#b47b44" },
+    { id: "f-3", type: "furniture", layer: "furniture", kind: "island", label: "Island", x: m(7.6), y: m(0.9), w: m(2.4), h: m(0.85), color: "#f1f5f9" },
+    { id: "f-fr", type: "furniture", layer: "furniture", kind: "fridge", label: "Fridge", x: m(10.4), y: m(0.4), w: m(0.9), h: m(0.75), color: "#94a3b8" },
+    { id: "f-st", type: "furniture", layer: "furniture", kind: "stove", label: "Stove", x: m(10.5), y: m(1.5), w: m(0.75), h: m(0.65), color: "#334155" },
+    { id: "f-4", type: "furniture", layer: "furniture", kind: "kingBed", label: "King Bed", x: m(1.1), y: m(6.9), w: m(2.0), h: m(2.1), color: "#e2e8f0" },
+    { id: "f-wc", type: "furniture", layer: "furniture", kind: "toilet", label: "WC", x: m(6.7), y: m(6.0), w: m(0.45), h: m(0.7), color: "#f8fafc" },
+    { id: "f-sh", type: "furniture", layer: "furniture", kind: "shower", label: "Shower", x: m(6.2), y: m(8.7), w: m(1.0), h: m(1.0), color: "#bae6fd" },
+    { id: "f-5", type: "furniture", layer: "furniture", kind: "bed", label: "Queen Bed", x: m(8.6), y: m(6.9), w: m(1.8), h: m(2.0), color: "#e2e8f0" },
+    // Exterior Site Objects
+    { id: "ex-pool", type: "furniture", layer: "furniture", kind: "pool", label: "Pool", x: m(12.6), y: m(1.5), w: m(4.8), h: m(3.0), color: "#06b6d4" },
+    { id: "ex-tree1", type: "furniture", layer: "furniture", kind: "tree", label: "Tree", x: m(13.0), y: m(6.8), w: m(2.2), h: m(2.2), color: "#22c55e" },
+    { id: "ex-tree2", type: "furniture", layer: "furniture", kind: "tree", label: "Tree", x: m(-2.8), y: m(1.5), w: m(2.2), h: m(2.2), color: "#16a34a" },
+    { id: "ex-car", type: "furniture", layer: "furniture", kind: "car", label: "SUV", x: m(-5.4), y: m(6.2), w: m(4.5), h: m(1.9), color: "#c2410c" },
     // Dimensions
-    { id: "dim-1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-1.1), x2: m(11.5), y2: m(-1.1) },
-    { id: "dim-2", type: "dimension", layer: "dimensions", x1: m(-1.1), y1: m(0), x2: m(-1.1), y2: m(10) }
+    { id: "dim-1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-1.1), x2: m(11.5), y2: m(-1.1), color: "#fbbf24" },
+    { id: "dim-2", type: "dimension", layer: "dimensions", x1: m(-1.1), y1: m(0), x2: m(-1.1), y2: m(10), color: "#fbbf24" }
   ];
 }
 
 function createOfficeTemplate() {
   const m = (v) => v * PPM;
   return [
-    { id: "o-rm1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(8), h: m(6), label: "Open Workspace", fill: "rgba(56,189,248,0.12)" },
-    { id: "o-rm2", type: "room", layer: "rooms", x: m(8), y: m(0), w: m(5), h: m(6), label: "Boardroom 12p", fill: "rgba(245,158,11,0.12)" },
-    { id: "o-rm3", type: "room", layer: "rooms", x: m(0), y: m(6), w: m(4), h: m(3.5), label: "Reception", fill: "rgba(16,185,129,0.12)" },
-    { id: "o-rm4", type: "room", layer: "rooms", x: m(4), y: m(6), w: m(4), h: m(3.5), label: "Server & Print", fill: "rgba(148,163,184,0.15)" },
-    { id: "o-rm5", type: "room", layer: "rooms", x: m(8), y: m(6), w: m(5), h: m(3.5), label: "Director Suite", fill: "rgba(168,85,247,0.12)" },
-    { id: "o-w1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(13), y2: m(0), thickness: 0.25 },
-    { id: "o-w2", type: "wall", layer: "walls", x1: m(13), y1: m(0), x2: m(13), y2: m(9.5), thickness: 0.25 },
-    { id: "o-w3", type: "wall", layer: "walls", x1: m(13), y1: m(9.5), x2: m(0), y2: m(9.5), thickness: 0.25 },
-    { id: "o-w4", type: "wall", layer: "walls", x1: m(0), y1: m(9.5), x2: m(0), y2: m(0), thickness: 0.25 },
-    { id: "o-w5", type: "wall", layer: "walls", x1: m(0), y1: m(6), x2: m(13), y2: m(6), thickness: 0.15 },
-    { id: "o-w6", type: "wall", layer: "walls", x1: m(8), y1: m(0), x2: m(8), y2: m(9.5), thickness: 0.15 },
-    { id: "o-w7", type: "wall", layer: "walls", x1: m(4), y1: m(6), x2: m(4), y2: m(9.5), thickness: 0.15 },
-    { id: "o-d1", type: "door", layer: "openings", x: m(2), y: m(9.5), width: 1.4, rotation: 0 },
-    { id: "o-d2", type: "door", layer: "openings", x: m(8), y: m(3), width: 1.0, rotation: 90 },
-    { id: "o-d3", type: "door", layer: "openings", x: m(9.5), y: m(6), width: 0.9, rotation: 0 },
-    { id: "o-f1", type: "furniture", layer: "furniture", kind: "table", label: "Conf Table", x: m(9.0), y: m(1.8), w: m(3.0), h: m(1.4), rotation: 0 },
-    { id: "o-f2", type: "furniture", layer: "furniture", kind: "desk", label: "Pod A", x: m(1.2), y: m(1.2), w: m(2.4), h: m(1.2), rotation: 0 },
-    { id: "o-f3", type: "furniture", layer: "furniture", kind: "desk", label: "Pod B", x: m(4.6), y: m(1.2), w: m(2.4), h: m(1.2), rotation: 0 },
-    { id: "o-dim1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-1.0), x2: m(13), y2: m(-1.0) },
-    { id: "o-dim2", type: "dimension", layer: "dimensions", x1: m(-1.0), y1: m(0), x2: m(-1.0), y2: m(9.5) }
+    { id: "o-rm1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(8), h: m(6), label: "Open Workspace", color: "#38bdf8" },
+    { id: "o-rm2", type: "room", layer: "rooms", x: m(8), y: m(0), w: m(5), h: m(6), label: "Boardroom 12p", color: "#f59e0b" },
+    { id: "o-rm3", type: "room", layer: "rooms", x: m(0), y: m(6), w: m(4), h: m(3.5), label: "Reception", color: "#10b981" },
+    { id: "o-rm4", type: "room", layer: "rooms", x: m(4), y: m(6), w: m(4), h: m(3.5), label: "Server & Print", color: "#94a3b8" },
+    { id: "o-rm5", type: "room", layer: "rooms", x: m(8), y: m(6), w: m(5), h: m(3.5), label: "Director Suite", color: "#a855f7" },
+    { id: "o-w1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(13), y2: m(0), thickness: 0.25, color: "#e2e8f0" },
+    { id: "o-w2", type: "wall", layer: "walls", x1: m(13), y1: m(0), x2: m(13), y2: m(9.5), thickness: 0.25, color: "#e2e8f0" },
+    { id: "o-w3", type: "wall", layer: "walls", x1: m(13), y1: m(9.5), x2: m(0), y2: m(9.5), thickness: 0.25, color: "#e2e8f0" },
+    { id: "o-w4", type: "wall", layer: "walls", x1: m(0), y1: m(9.5), x2: m(0), y2: m(0), thickness: 0.25, color: "#e2e8f0" },
+    { id: "o-w5", type: "wall", layer: "walls", x1: m(0), y1: m(6), x2: m(13), y2: m(6), thickness: 0.15, color: "#cbd5e1" },
+    { id: "o-w6", type: "wall", layer: "walls", x1: m(8), y1: m(0), x2: m(8), y2: m(9.5), thickness: 0.15, color: "#cbd5e1" },
+    { id: "o-w7", type: "wall", layer: "walls", x1: m(4), y1: m(6), x2: m(4), y2: m(9.5), thickness: 0.15, color: "#cbd5e1" },
+    { id: "o-d1", type: "door", layer: "openings", x: m(2), y: m(9.5), width: 1.4, rotation: 0, color: "#b45309" },
+    { id: "o-d2", type: "door", layer: "openings", x: m(8), y: m(3), width: 1.0, rotation: 90, color: "#b45309" },
+    { id: "o-d3", type: "door", layer: "openings", x: m(9.5), y: m(6), width: 0.9, rotation: 0, color: "#b45309" },
+    { id: "o-f1", type: "furniture", layer: "furniture", kind: "confTable", label: "Conf Table", x: m(9.0), y: m(2.2), w: m(3.2), h: m(1.4), color: "#7c5332" },
+    { id: "o-f2", type: "furniture", layer: "furniture", kind: "desk", label: "Pod A", x: m(1.2), y: m(1.2), w: m(2.4), h: m(1.2), color: "#9a6b3e" },
+    { id: "o-f3", type: "furniture", layer: "furniture", kind: "desk", label: "Pod B", x: m(4.6), y: m(1.2), w: m(2.4), h: m(1.2), color: "#9a6b3e" },
+    { id: "o-rec", type: "furniture", layer: "furniture", kind: "reception", label: "Reception", x: m(0.8), y: m(7.2), w: m(2.4), h: m(0.75), color: "#335c7d" },
+    { id: "o-car1", type: "furniture", layer: "furniture", kind: "car", label: "Car 1", x: m(1.0), y: m(11.0), w: m(4.5), h: m(1.9), color: "#334155" },
+    { id: "o-tree1", type: "furniture", layer: "furniture", kind: "tree", label: "Tree", x: m(10.2), y: m(10.6), w: m(2.2), h: m(2.2), color: "#22c55e" },
+    { id: "o-dim1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-1.0), x2: m(13), y2: m(-1.0), color: "#fbbf24" },
+    { id: "o-dim2", type: "dimension", layer: "dimensions", x1: m(-1.0), y1: m(0), x2: m(-1.0), y2: m(9.5), color: "#fbbf24" }
   ];
 }
 
 function createStudioAptTemplate() {
   const m = (v) => v * PPM;
   return [
-    { id: "s-rm1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(6), h: m(5), label: "Living / Sleeping", fill: "rgba(56,189,248,0.12)" },
-    { id: "s-rm2", type: "room", layer: "rooms", x: m(6), y: m(0), w: m(2.5), h: m(3), label: "Kitchenette", fill: "rgba(245,158,11,0.12)" },
-    { id: "s-rm3", type: "room", layer: "rooms", x: m(6), y: m(3), w: m(2.5), h: m(2), label: "Bath", fill: "rgba(148,163,184,0.15)" },
-    { id: "s-w1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(8.5), y2: m(0), thickness: 0.2 },
-    { id: "s-w2", type: "wall", layer: "walls", x1: m(8.5), y1: m(0), x2: m(8.5), y2: m(5), thickness: 0.2 },
-    { id: "s-w3", type: "wall", layer: "walls", x1: m(8.5), y1: m(5), x2: m(0), y2: m(5), thickness: 0.2 },
-    { id: "s-w4", type: "wall", layer: "walls", x1: m(0), y1: m(5), x2: m(0), y2: m(0), thickness: 0.2 },
-    { id: "s-w5", type: "wall", layer: "walls", x1: m(6), y1: m(0), x2: m(6), y2: m(5), thickness: 0.12 },
-    { id: "s-w6", type: "wall", layer: "walls", x1: m(6), y1: m(3), x2: m(8.5), y2: m(3), thickness: 0.12 },
-    { id: "s-d1", type: "door", layer: "openings", x: m(4.4), y: m(5), width: 0.9, rotation: 0 },
-    { id: "s-win1", type: "window", layer: "openings", x: m(2.8), y: m(0), width: 2.2, rotation: 0 },
-    { id: "s-f1", type: "furniture", layer: "furniture", kind: "bed", label: "Queen Bed", x: m(0.8), y: m(0.9), w: m(1.8), h: m(2.0), rotation: 0 },
-    { id: "s-f2", type: "furniture", layer: "furniture", kind: "sofa", label: "Sofa", x: m(3.3), y: m(3.0), w: m(2.0), h: m(0.9), rotation: 0 },
-    { id: "s-dim1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-0.9), x2: m(8.5), y2: m(-0.9) }
+    { id: "s-rm1", type: "room", layer: "rooms", x: m(0), y: m(0), w: m(6), h: m(5), label: "Living / Sleeping", color: "#38bdf8" },
+    { id: "s-rm2", type: "room", layer: "rooms", x: m(6), y: m(0), w: m(2.5), h: m(3), label: "Kitchenette", color: "#f59e0b" },
+    { id: "s-rm3", type: "room", layer: "rooms", x: m(6), y: m(3), w: m(2.5), h: m(2), label: "Bath", color: "#94a3b8" },
+    { id: "s-w1", type: "wall", layer: "walls", x1: m(0), y1: m(0), x2: m(8.5), y2: m(0), thickness: 0.2, color: "#e2e8f0" },
+    { id: "s-w2", type: "wall", layer: "walls", x1: m(8.5), y1: m(0), x2: m(8.5), y2: m(5), thickness: 0.2, color: "#e2e8f0" },
+    { id: "s-w3", type: "wall", layer: "walls", x1: m(8.5), y1: m(5), x2: m(0), y2: m(5), thickness: 0.2, color: "#e2e8f0" },
+    { id: "s-w4", type: "wall", layer: "walls", x1: m(0), y1: m(5), x2: m(0), y2: m(0), thickness: 0.2, color: "#e2e8f0" },
+    { id: "s-w5", type: "wall", layer: "walls", x1: m(6), y1: m(0), x2: m(6), y2: m(5), thickness: 0.12, color: "#cbd5e1" },
+    { id: "s-w6", type: "wall", layer: "walls", x1: m(6), y1: m(3), x2: m(8.5), y2: m(3), thickness: 0.12, color: "#cbd5e1" },
+    { id: "s-d1", type: "door", layer: "openings", x: m(4.4), y: m(5), width: 0.9, rotation: 0, color: "#b45309" },
+    { id: "s-win1", type: "window", layer: "openings", x: m(2.8), y: m(0), width: 2.2, rotation: 0, color: "#0ea5e9" },
+    { id: "s-f1", type: "furniture", layer: "furniture", kind: "bed", label: "Queen Bed", x: m(0.8), y: m(0.9), w: m(1.8), h: m(2.0), color: "#e2e8f0" },
+    { id: "s-f2", type: "furniture", layer: "furniture", kind: "sofa", label: "Sofa", x: m(3.3), y: m(3.0), w: m(2.0), h: m(0.9), color: "#335c7d" },
+    { id: "s-wc", type: "furniture", layer: "furniture", kind: "toilet", label: "WC", x: m(7.6), y: m(3.3), w: m(0.45), h: m(0.7), color: "#f8fafc" },
+    { id: "s-sh", type: "furniture", layer: "furniture", kind: "shower", label: "Shower", x: m(6.3), y: m(3.8), w: m(1.0), h: m(1.0), color: "#bae6fd" },
+    { id: "s-dim1", type: "dimension", layer: "dimensions", x1: m(0), y1: m(-0.9), x2: m(8.5), y2: m(-0.9), color: "#fbbf24" }
   ];
 }
-
-const FURNITURE_PRESETS = {
-  sofa: { label: "Sofa 3p", w: 2.2, h: 0.95 },
-  bed: { label: "Queen Bed", w: 1.8, h: 2.0 },
-  table: { label: "Dining Table", w: 2.0, h: 1.0 },
-  island: { label: "Kitchen Island", w: 2.2, h: 0.85 },
-  desk: { label: "Work Desk", w: 1.6, h: 0.8 },
-  bath: { label: "Bath / WC", w: 1.6, h: 0.8 }
-};
 
 class CadStudioEngine {
   constructor() {
@@ -133,6 +215,7 @@ class CadStudioEngine {
     this.tool = "select";
     this.furnitureKind = "sofa";
     this.placementRotation = 0;
+    this.activeColor = "#38bdf8";
 
     // Layers
     this.layers = {
@@ -162,6 +245,8 @@ class CadStudioEngine {
     this.spaceDown = false;
 
     this.loadInitial();
+    this.renderSwatches();
+    this.populateObjectSelect();
     this.bindControls();
     this.bindCanvasEvents();
     this.resize();
@@ -233,6 +318,66 @@ class CadStudioEngine {
     this.render();
   }
 
+  populateObjectSelect() {
+    const sel = document.getElementById("cad-furniture-kind");
+    if (!sel) return;
+    const groups = {};
+    Object.entries(OBJECT_PRESETS).forEach(([key, preset]) => {
+      if (!groups[preset.category]) groups[preset.category] = [];
+      groups[preset.category].push({ key, ...preset });
+    });
+    sel.innerHTML = Object.entries(groups)
+      .map(
+        ([cat, list]) =>
+          `<optgroup label="${escapeHtml(cat)}">${list
+            .map(
+              (o) =>
+                `<option value="${escapeHtml(o.key)}" ${o.key === this.furnitureKind ? "selected" : ""}>${escapeHtml(o.label)} (${o.w}×${o.h}m)</option>`
+            )
+            .join("")}</optgroup>`
+      )
+      .join("");
+  }
+
+  renderSwatches() {
+    const mount = document.getElementById("cad-color-swatches");
+    if (!mount) return;
+    mount.innerHTML = ARCH_SWATCHES.map(
+      (sw) => `
+        <button
+          type="button"
+          data-swatch-hex="${sw.hex}"
+          title="${escapeHtml(sw.name)} (${sw.hex})"
+          style="width:24px;height:24px;border-radius:4px;background:${sw.hex};border:2px solid ${this.activeColor.toLowerCase() === sw.hex.toLowerCase() ? "#fbbf24" : "rgba(148,163,184,0.45)"};cursor:pointer;"
+          aria-label="Paint color ${escapeHtml(sw.name)}"
+        ></button>
+      `
+    ).join("");
+
+    mount.querySelectorAll("[data-swatch-hex]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.applyColor(btn.dataset.swatchHex);
+      });
+    });
+  }
+
+  applyColor(hex) {
+    this.activeColor = hex;
+    const input = document.getElementById("cad-active-color");
+    if (input) input.value = hex;
+    this.renderSwatches();
+
+    const selected = this.items.find((i) => i.id === this.selectedId);
+    if (selected) {
+      selected.color = hex;
+      if (selected.type === "room") selected.fill = hexToRgba(hex, 0.22);
+      this.pushHistory();
+      this.renderInspector();
+      this.render();
+      showToast("Color Applied", `Updated ${selected.type} paint to ${hex}.`, "success", 1600);
+    }
+  }
+
   themeColors() {
     if (this.lightSheet) {
       return {
@@ -298,14 +443,7 @@ class CadStudioEngine {
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const raw = this.screenToWorld(sx, sy);
-    return {
-      sx,
-      sy,
-      wx: this.snap(raw.x),
-      wy: this.snap(raw.y),
-      rawX: raw.x,
-      rawY: raw.y
-    };
+    return { sx, sy, wx: this.snap(raw.x), wy: this.snap(raw.y), rawX: raw.x, rawY: raw.y };
   }
 
   fitToView() {
@@ -335,9 +473,9 @@ class CadStudioEngine {
         maxY = Math.max(maxY, it.y + 20);
       }
     });
-    const bw = Math.max(200, maxX - minX + 120);
-    const bh = Math.max(200, maxY - minY + 120);
-    this.zoom = Math.max(0.4, Math.min(1.6, Math.min(this.viewW / bw, this.viewH / bh)));
+    const bw = Math.max(200, maxX - minX + 140);
+    const bh = Math.max(200, maxY - minY + 140);
+    this.zoom = Math.max(0.35, Math.min(1.5, Math.min(this.viewW / bw, this.viewH / bh)));
     this.panX = (this.viewW - (maxX - minX) * this.zoom) / 2 - minX * this.zoom;
     this.panY = (this.viewH - (maxY - minY) * this.zoom) / 2 - minY * this.zoom;
     this.updateZoomLabel();
@@ -349,9 +487,7 @@ class CadStudioEngine {
     if (lbl) lbl.textContent = `${Math.round(this.zoom * 100)}%`;
   }
 
-  /* Hit-testing for Select Tool */
   hitTest(x, y) {
-    // Check top-down priority: openings, columns, furniture, walls, dimensions, rooms
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i];
       if (!this.layers[it.layer]) continue;
@@ -365,8 +501,7 @@ class CadStudioEngine {
       } else if (it.type === "furniture" || it.type === "stairs") {
         if (x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) return it;
       } else if (it.type === "wall" || it.type === "dimension") {
-        const dist = pointToSegmentDistance(x, y, it.x1, it.y1, it.x2, it.y2);
-        if (dist <= 10) return it;
+        if (pointToSegmentDistance(x, y, it.x1, it.y1, it.x2, it.y2) <= 10) return it;
       } else if (it.type === "room") {
         if (x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) return it;
       }
@@ -374,7 +509,6 @@ class CadStudioEngine {
     return null;
   }
 
-  /* Main Render Pipeline */
   render() {
     const ctx = this.ctx;
     const c = this.themeColors();
@@ -395,7 +529,6 @@ class CadStudioEngine {
         .forEach((it) => this.drawItem(ctx, it, c, it.id === this.selectedId));
     });
 
-    // Active rubberband preview while drawing
     if (this.drawStart) {
       this.drawPreview(ctx, c);
     }
@@ -406,10 +539,10 @@ class CadStudioEngine {
   drawGrid(ctx, c) {
     const minor = PPM * 0.5;
     const major = PPM * 2.0;
-    const startX = Math.floor((-this.panX / this.zoom - 200) / minor) * minor;
-    const startY = Math.floor((-this.panY / this.zoom - 200) / minor) * minor;
-    const endX = startX + this.viewW / this.zoom + 400;
-    const endY = startY + this.viewH / this.zoom + 400;
+    const startX = Math.floor((-this.panX / this.zoom - 240) / minor) * minor;
+    const startY = Math.floor((-this.panY / this.zoom - 240) / minor) * minor;
+    const endX = startX + this.viewW / this.zoom + 480;
+    const endY = startY + this.viewH / this.zoom + 480;
 
     ctx.beginPath();
     ctx.strokeStyle = c.gridMinor;
@@ -439,7 +572,6 @@ class CadStudioEngine {
     }
     ctx.stroke();
 
-    // Origin crosshair
     ctx.strokeStyle = "rgba(245,158,11,0.45)";
     ctx.lineWidth = 1.5 / this.zoom;
     ctx.beginPath();
@@ -450,13 +582,201 @@ class CadStudioEngine {
     ctx.stroke();
   }
 
+  drawObjectSymbol(ctx, it, c, selected) {
+    const baseHex = it.color || OBJECT_PRESETS[it.kind]?.color || "#38bdf8";
+    const stroke = selected ? c.selection : "#0f172a";
+    ctx.lineWidth = selected ? 2.6 : 1.3;
+
+    if (it.kind === "tree") {
+      const cx = it.x + it.w / 2;
+      const cy = it.y + it.h / 2;
+      const r = Math.min(it.w, it.h) / 2;
+      // Layered organic canopy circles
+      ctx.fillStyle = hexToRgba(baseHex, 0.72);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.94, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = selected ? c.selection : "#14532d";
+      ctx.stroke();
+      ctx.fillStyle = hexToRgba(baseHex, 0.95);
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.2, cy - r * 0.16, r * 0.56, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.22, cy + r * 0.12, r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      // Trunk dot
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(4, r * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (it.kind === "pool") {
+      // Coping edge
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(it.x - 5, it.y - 5, it.w + 10, it.h + 10);
+      // Water
+      ctx.fillStyle = hexToRgba(baseHex, 0.85);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = selected ? c.selection : "#0891b2";
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      // Ripple waves
+      ctx.strokeStyle = "rgba(255,255,255,0.48)";
+      ctx.lineWidth = 1.2;
+      for (let i = 1; i <= 3; i++) {
+        const wy = it.y + (it.h * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(it.x + 12, wy);
+        ctx.quadraticCurveTo(it.x + it.w * 0.35, wy - 6, it.x + it.w * 0.55, wy);
+        ctx.quadraticCurveTo(it.x + it.w * 0.78, wy + 6, it.x + it.w - 12, wy);
+        ctx.stroke();
+      }
+    } else if (it.kind === "car") {
+      // Chassis rounded body
+      ctx.fillStyle = hexToRgba(baseHex, 0.92);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(it.x, it.y, it.w, it.h, 12);
+      else ctx.rect(it.x, it.y, it.w, it.h);
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+      // Roof cabin + windshields
+      ctx.fillStyle = "rgba(15,23,42,0.55)";
+      ctx.fillRect(it.x + it.w * 0.22, it.y + it.h * 0.14, it.w * 0.52, it.h * 0.72);
+      ctx.fillStyle = hexToRgba("#bae6fd", 0.7);
+      ctx.fillRect(it.x + it.w * 0.64, it.y + it.h * 0.18, it.w * 0.12, it.h * 0.64);
+      ctx.fillRect(it.x + it.w * 0.20, it.y + it.h * 0.18, it.w * 0.08, it.h * 0.64);
+      // Headlights
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(it.x + it.w - 5, it.y + 8, 5, 10);
+      ctx.fillRect(it.x + it.w - 5, it.y + it.h - 18, 5, 10);
+    } else if (it.kind === "waterTank") {
+      const cx = it.x + it.w / 2;
+      const cy = it.y + it.h / 2;
+      const r = Math.min(it.w, it.h) / 2;
+      ctx.fillStyle = hexToRgba(baseHex, 0.88);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = selected ? c.selection : "#ccfbf1";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (it.kind === "solar") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.92);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = selected ? c.selection : "#93c5fd";
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      // PV cell grid lines
+      ctx.strokeStyle = "rgba(186,230,253,0.55)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const px = it.x + (it.w * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(px, it.y);
+        ctx.lineTo(px, it.y + it.h);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(it.x, it.y + it.h / 2);
+      ctx.lineTo(it.x + it.w, it.y + it.h / 2);
+      ctx.stroke();
+    } else if (it.kind === "stove") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.9);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      const pts = [
+        [0.28, 0.3], [0.72, 0.3], [0.28, 0.72], [0.72, 0.72]
+      ];
+      pts.forEach(([fx, fy]) => {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(it.x + it.w * fx, it.y + it.h * fy, Math.min(it.w, it.h) * 0.14, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    } else if (it.kind === "toilet") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.95);
+      ctx.strokeStyle = stroke;
+      ctx.fillRect(it.x, it.y, it.w, it.h * 0.32);
+      ctx.strokeRect(it.x, it.y, it.w, it.h * 0.32);
+      ctx.beginPath();
+      ctx.ellipse(it.x + it.w / 2, it.y + it.h * 0.66, it.w * 0.42, it.h * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (it.kind === "shower") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.6);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      ctx.beginPath();
+      ctx.moveTo(it.x, it.y); ctx.lineTo(it.x + it.w, it.y + it.h);
+      ctx.moveTo(it.x + it.w, it.y); ctx.lineTo(it.x, it.y + it.h);
+      ctx.stroke();
+    } else if (it.kind === "bed" || it.kind === "kingBed") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.92);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      // Pillows
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(it.x + 6, it.y + 6, it.w * 0.4, it.h * 0.22);
+      ctx.fillRect(it.x + it.w * 0.54, it.y + 6, it.w * 0.4, it.h * 0.22);
+      ctx.strokeRect(it.x + 6, it.y + 6, it.w * 0.4, it.h * 0.22);
+      ctx.strokeRect(it.x + it.w * 0.54, it.y + 6, it.w * 0.4, it.h * 0.22);
+      // Blanket fold
+      ctx.fillStyle = hexToRgba("#335c7d", 0.55);
+      ctx.fillRect(it.x + 2, it.y + it.h * 0.4, it.w - 4, it.h * 0.58);
+    } else if (it.kind === "sofa") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.88);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      // Backrest & cushions
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(it.x, it.y, it.w, it.h * 0.26);
+      ctx.strokeRect(it.x, it.y, it.w, it.h * 0.26);
+    } else if (it.kind === "patio") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.65);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      for (let py = it.y + 12; py < it.y + it.h; py += 12) {
+        ctx.beginPath();
+        ctx.moveTo(it.x, py);
+        ctx.lineTo(it.x + it.w, py);
+        ctx.stroke();
+      }
+    } else if (it.kind === "rug") {
+      ctx.fillStyle = hexToRgba(baseHex, 0.42);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = selected ? c.selection : hexToRgba(baseHex, 0.9);
+      ctx.strokeRect(it.x + 3, it.y + 3, it.w - 6, it.h - 6);
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = hexToRgba(baseHex, 0.82);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.strokeStyle = selected ? c.selection : c.furnitureStroke;
+      ctx.strokeRect(it.x, it.y, it.w, it.h);
+    }
+
+    if (this.layers.labels && it.kind !== "rug" && it.kind !== "tree") {
+      ctx.fillStyle = this.lightSheet ? "#0f172a" : "#ffffff";
+      ctx.font = "700 10px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(it.label || it.kind, it.x + it.w / 2, it.y + it.h / 2);
+    }
+  }
+
   drawItem(ctx, it, c, selected) {
     ctx.save();
     if (it.type === "room") {
-      ctx.fillStyle = it.fill || "rgba(56,189,248,0.12)";
+      const fill = it.color ? hexToRgba(it.color, 0.2) : it.fill || "rgba(56,189,248,0.12)";
+      ctx.fillStyle = fill;
       ctx.fillRect(it.x, it.y, it.w, it.h);
-      ctx.strokeStyle = selected ? c.selection : "rgba(56,189,248,0.35)";
-      ctx.lineWidth = selected ? 2.5 : 1;
+      ctx.strokeStyle = selected ? c.selection : it.color || "rgba(56,189,248,0.45)";
+      ctx.lineWidth = selected ? 2.8 : 1.2;
       ctx.strokeRect(it.x, it.y, it.w, it.h);
 
       if (this.layers.labels) {
@@ -475,7 +795,7 @@ class CadStudioEngine {
       ctx.beginPath();
       ctx.moveTo(it.x1, it.y1);
       ctx.lineTo(it.x2, it.y2);
-      ctx.strokeStyle = selected ? c.selection : c.wall;
+      ctx.strokeStyle = selected ? c.selection : it.color || c.wall;
       ctx.lineWidth = th;
       ctx.lineCap = "square";
       ctx.stroke();
@@ -488,7 +808,7 @@ class CadStudioEngine {
       }
     } else if (it.type === "column") {
       const sz = (it.size || 0.35) * PPM;
-      ctx.fillStyle = selected ? c.selection : c.column;
+      ctx.fillStyle = selected ? c.selection : it.color || c.column;
       ctx.fillRect(it.x - sz / 2, it.y - sz / 2, sz, sz);
       ctx.strokeStyle = c.wallStroke;
       ctx.lineWidth = 1.2;
@@ -503,12 +823,10 @@ class CadStudioEngine {
       const w = (it.width || 0.9) * PPM;
       ctx.translate(it.x, it.y);
       ctx.rotate(((it.rotation || 0) * Math.PI) / 180);
-      // Clear backing gap
       ctx.fillStyle = c.bg;
       ctx.fillRect(-w / 2, -6, w, 12);
-      // Door leaf + swing arc
-      ctx.strokeStyle = selected ? c.selection : c.opening;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = selected ? c.selection : it.color || c.opening;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(-w / 2, 0);
       ctx.lineTo(-w / 2, w);
@@ -525,18 +843,18 @@ class CadStudioEngine {
       ctx.rotate(((it.rotation || 0) * Math.PI) / 180);
       ctx.fillStyle = c.bg;
       ctx.fillRect(-w / 2, -6, w, 12);
-      ctx.strokeStyle = selected ? c.selection : c.opening;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = selected ? c.selection : it.color || c.opening;
+      ctx.lineWidth = 1.7;
       ctx.strokeRect(-w / 2, -5, w, 10);
       ctx.beginPath();
       ctx.moveTo(-w / 2, 0);
       ctx.lineTo(w / 2, 0);
       ctx.stroke();
     } else if (it.type === "stairs") {
-      ctx.fillStyle = c.furnitureFill;
+      ctx.fillStyle = hexToRgba(it.color || "#64748b", 0.35);
       ctx.fillRect(it.x, it.y, it.w, it.h);
-      ctx.strokeStyle = selected ? c.selection : c.wallStroke;
-      ctx.lineWidth = selected ? 2.2 : 1.4;
+      ctx.strokeStyle = selected ? c.selection : it.color || c.wallStroke;
+      ctx.lineWidth = selected ? 2.4 : 1.4;
       ctx.strokeRect(it.x, it.y, it.w, it.h);
       const steps = Math.max(5, Math.floor(it.h / 12));
       for (let i = 1; i < steps; i++) {
@@ -555,45 +873,27 @@ class CadStudioEngine {
       ctx.lineTo(it.x + it.w / 2 + 7, it.y + 20);
       ctx.stroke();
     } else if (it.type === "furniture") {
-      ctx.fillStyle = c.furnitureFill;
-      ctx.fillRect(it.x, it.y, it.w, it.h);
-      ctx.strokeStyle = selected ? c.selection : c.furnitureStroke;
-      ctx.lineWidth = selected ? 2.2 : 1.3;
-      ctx.strokeRect(it.x, it.y, it.w, it.h);
-      if (this.layers.labels) {
-        ctx.fillStyle = c.roomText;
-        ctx.font = "600 10px monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(it.label || it.kind, it.x + it.w / 2, it.y + it.h / 2);
-      }
+      this.drawObjectSymbol(ctx, it, c, selected);
     } else if (it.type === "dimension") {
       const len = (Math.hypot(it.x2 - it.x1, it.y2 - it.y1) / PPM).toFixed(2);
       const angle = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
-      ctx.strokeStyle = selected ? "#fff" : c.dim;
-      ctx.fillStyle = selected ? "#fff" : c.dim;
+      ctx.strokeStyle = selected ? "#fff" : it.color || c.dim;
+      ctx.fillStyle = selected ? "#fff" : it.color || c.dim;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(it.x1, it.y1);
       ctx.lineTo(it.x2, it.y2);
       ctx.stroke();
-      // End ticks
-      [
-        [it.x1, it.y1],
-        [it.x2, it.y2]
-      ].forEach(([px, py]) => {
+      [[it.x1, it.y1], [it.x2, it.y2]].forEach(([px, py]) => {
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(angle);
         ctx.beginPath();
-        ctx.moveTo(0, -8);
-        ctx.lineTo(0, 8);
-        ctx.moveTo(-4, 4);
-        ctx.lineTo(4, -4);
+        ctx.moveTo(0, -8); ctx.lineTo(0, 8);
+        ctx.moveTo(-4, 4); ctx.lineTo(4, -4);
         ctx.stroke();
         ctx.restore();
       });
-      // Measurement text
       const mx = (it.x1 + it.x2) / 2;
       const my = (it.y1 + it.y2) / 2;
       ctx.save();
@@ -601,7 +901,7 @@ class CadStudioEngine {
       ctx.rotate(Math.abs(angle) > Math.PI / 2 ? angle + Math.PI : angle);
       ctx.fillStyle = c.bg;
       ctx.fillRect(-26, -16, 52, 16);
-      ctx.fillStyle = c.dim;
+      ctx.fillStyle = it.color || c.dim;
       ctx.font = "700 11px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -615,8 +915,8 @@ class CadStudioEngine {
     const s = this.drawStart;
     const p = this.pointerWorld;
     ctx.save();
-    ctx.strokeStyle = c.selection;
-    ctx.fillStyle = "rgba(245,158,11,0.18)";
+    ctx.strokeStyle = this.activeColor || c.selection;
+    ctx.fillStyle = hexToRgba(this.activeColor || "#f59e0b", 0.22);
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
 
@@ -649,7 +949,6 @@ class CadStudioEngine {
     ctx.restore();
   }
 
-  /* Bind UI Toolbar & Buttons */
   bindControls() {
     document.querySelectorAll("[data-cad-tool]").forEach((btn) => {
       btn.addEventListener("click", () => this.setTool(btn.dataset.cadTool));
@@ -657,7 +956,18 @@ class CadStudioEngine {
 
     document.getElementById("cad-furniture-kind")?.addEventListener("change", (e) => {
       this.furnitureKind = e.target.value;
+      const preset = OBJECT_PRESETS[this.furnitureKind];
+      if (preset?.color) {
+        this.activeColor = preset.color;
+        const cp = document.getElementById("cad-active-color");
+        if (cp) cp.value = preset.color;
+        this.renderSwatches();
+      }
       this.setTool("furniture");
+    });
+
+    document.getElementById("cad-active-color")?.addEventListener("input", (e) => {
+      this.applyColor(e.target.value);
     });
 
     document.getElementById("cad-snap-toggle")?.addEventListener("change", (e) => {
@@ -677,6 +987,7 @@ class CadStudioEngine {
     document.getElementById("cad-undo")?.addEventListener("click", () => this.undo());
     document.getElementById("cad-redo")?.addEventListener("click", () => this.redo());
     document.getElementById("cad-rotate")?.addEventListener("click", () => this.rotateSelected());
+    document.getElementById("cad-duplicate")?.addEventListener("click", () => this.duplicateSelected());
     document.getElementById("cad-delete")?.addEventListener("click", () => this.deleteSelected());
     document.getElementById("cad-clear")?.addEventListener("click", () => {
       if (!confirm("Clear the entire canvas? You can still press Undo.")) return;
@@ -713,7 +1024,7 @@ class CadStudioEngine {
         JSON.stringify({ scalePPM: PPM, items: this.items }, null, 2),
         "application/json"
       );
-      showToast("Blueprint Saved", "Exported editable JSON CAD file.", "success");
+      showToast("Blueprint Saved", "Exported editable JSON CAD file (with colors & objects).", "success");
     });
 
     document.getElementById("cad-import-json")?.addEventListener("change", (e) => {
@@ -740,8 +1051,7 @@ class CadStudioEngine {
 
     document.getElementById("cad-send-boq")?.addEventListener("click", () => {
       const { totalArea } = this.computeMetrics();
-      const area = Math.max(40, Math.round(totalArea));
-      window.location.href = `calculator.html?area=${area}`;
+      window.location.href = `calculator.html?area=${Math.max(40, Math.round(totalArea))}`;
     });
 
     window.addEventListener("apex:currency", () => this.updateStats());
@@ -776,6 +1086,26 @@ class CadStudioEngine {
     this.zoom = next;
     this.updateZoomLabel();
     this.render();
+  }
+
+  duplicateSelected() {
+    const item = this.items.find((i) => i.id === this.selectedId);
+    if (!item) return;
+    const copy = JSON.parse(JSON.stringify(item));
+    copy.id = `${item.type}-${Date.now()}`;
+    const offset = PPM * 0.75;
+    if (copy.type === "wall" || copy.type === "dimension") {
+      copy.x1 += offset; copy.y1 += offset;
+      copy.x2 += offset; copy.y2 += offset;
+    } else {
+      copy.x += offset; copy.y += offset;
+    }
+    this.items.push(copy);
+    this.selectedId = copy.id;
+    this.pushHistory();
+    this.renderInspector();
+    this.render();
+    showToast("Duplicated", `Copied ${copy.label || copy.type}.`, "info", 1600);
   }
 
   rotateSelected() {
@@ -815,6 +1145,9 @@ class CadStudioEngine {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       e.shiftKey ? this.redo() : this.undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      this.duplicateSelected();
     } else if (e.key === "Delete" || e.key === "Backspace") {
       this.deleteSelected();
     } else if (e.key.toLowerCase() === "r") {
@@ -827,7 +1160,6 @@ class CadStudioEngine {
     }
   }
 
-  /* Mouse & Touch Canvas Events */
   bindCanvasEvents() {
     this.canvas.addEventListener("mousedown", (e) => {
       const pt = this.pointerFromEvent(e);
@@ -840,6 +1172,12 @@ class CadStudioEngine {
       if (this.tool === "select") {
         const hit = this.hitTest(pt.rawX, pt.rawY);
         this.selectedId = hit ? hit.id : null;
+        if (hit?.color) {
+          this.activeColor = hit.color;
+          const cp = document.getElementById("cad-active-color");
+          if (cp) cp.value = hit.color;
+          this.renderSwatches();
+        }
         this.renderInspector();
         if (hit) {
           this.isDraggingItem = true;
@@ -853,45 +1191,47 @@ class CadStudioEngine {
         return;
       }
 
-      // Single-click placement tools
       if (this.tool === "door") {
-        this.items.push({ id: `d-${Date.now()}`, type: "door", layer: "openings", x: pt.wx, y: pt.wy, width: 0.9, rotation: this.placementRotation });
+        this.items.push({ id: `d-${Date.now()}`, type: "door", layer: "openings", x: pt.wx, y: pt.wy, width: 0.9, rotation: this.placementRotation, color: this.activeColor });
         this.pushHistory();
         this.render();
         return;
       }
       if (this.tool === "window") {
-        this.items.push({ id: `win-${Date.now()}`, type: "window", layer: "openings", x: pt.wx, y: pt.wy, width: 1.5, rotation: this.placementRotation });
+        this.items.push({ id: `win-${Date.now()}`, type: "window", layer: "openings", x: pt.wx, y: pt.wy, width: 1.5, rotation: this.placementRotation, color: this.activeColor });
         this.pushHistory();
         this.render();
         return;
       }
       if (this.tool === "column") {
-        this.items.push({ id: `col-${Date.now()}`, type: "column", layer: "structure", x: pt.wx, y: pt.wy, size: 0.35 });
+        this.items.push({ id: `col-${Date.now()}`, type: "column", layer: "structure", x: pt.wx, y: pt.wy, size: 0.35, color: this.activeColor });
         this.pushHistory();
         this.render();
         return;
       }
       if (this.tool === "furniture") {
-        const p = FURNITURE_PRESETS[this.furnitureKind] || FURNITURE_PRESETS.sofa;
-        this.items.push({
+        const p = OBJECT_PRESETS[this.furnitureKind] || OBJECT_PRESETS.sofa;
+        const created = {
           id: `f-${Date.now()}`,
           type: "furniture",
           layer: "furniture",
           kind: this.furnitureKind,
-          label: p.label,
+          label: p.label.split(" ")[0],
           x: pt.wx,
           y: pt.wy,
           w: p.w * PPM,
           h: p.h * PPM,
-          rotation: 0
-        });
+          rotation: 0,
+          color: this.activeColor || p.color
+        };
+        this.items.push(created);
+        this.selectedId = created.id;
         this.pushHistory();
+        this.renderInspector();
         this.render();
         return;
       }
 
-      // Two-point / drag tools
       if (["wall", "room", "stairs", "dimension"].includes(this.tool)) {
         this.drawStart = { x: pt.wx, y: pt.wy };
         this.pointerWorld = { x: pt.wx, y: pt.wy };
@@ -919,22 +1259,17 @@ class CadStudioEngine {
           const dx = pt.wx - this.dragOffset.x - (orig.x ?? orig.x1 ?? 0);
           const dy = pt.wy - this.dragOffset.y - (orig.y ?? orig.y1 ?? 0);
           if (it.type === "wall" || it.type === "dimension") {
-            it.x1 = orig.x1 + dx;
-            it.y1 = orig.y1 + dy;
-            it.x2 = orig.x2 + dx;
-            it.y2 = orig.y2 + dy;
+            it.x1 = orig.x1 + dx; it.y1 = orig.y1 + dy;
+            it.x2 = orig.x2 + dx; it.y2 = orig.y2 + dy;
           } else {
-            it.x = orig.x + dx;
-            it.y = orig.y + dy;
+            it.x = orig.x + dx; it.y = orig.y + dy;
           }
           this.render();
         }
         return;
       }
 
-      if (this.drawStart) {
-        this.render();
-      }
+      if (this.drawStart) this.render();
     });
 
     window.addEventListener("mouseup", () => {
@@ -953,16 +1288,15 @@ class CadStudioEngine {
       const p = this.pointerWorld;
       const dist = Math.hypot(p.x - s.x, p.y - s.y);
       this.drawStart = null;
-
       if (dist < 10) {
         this.render();
         return;
       }
 
       if (this.tool === "wall") {
-        this.items.push({ id: `w-${Date.now()}`, type: "wall", layer: "walls", x1: s.x, y1: s.y, x2: p.x, y2: p.y, thickness: 0.2 });
+        this.items.push({ id: `w-${Date.now()}`, type: "wall", layer: "walls", x1: s.x, y1: s.y, x2: p.x, y2: p.y, thickness: 0.2, color: this.activeColor });
       } else if (this.tool === "dimension") {
-        this.items.push({ id: `dim-${Date.now()}`, type: "dimension", layer: "dimensions", x1: s.x, y1: s.y, x2: p.x, y2: p.y });
+        this.items.push({ id: `dim-${Date.now()}`, type: "dimension", layer: "dimensions", x1: s.x, y1: s.y, x2: p.x, y2: p.y, color: "#fbbf24" });
       } else if (this.tool === "room") {
         this.items.push({
           id: `rm-${Date.now()}`,
@@ -973,7 +1307,8 @@ class CadStudioEngine {
           w: Math.abs(p.x - s.x),
           h: Math.abs(p.y - s.y),
           label: `Room ${this.items.filter((i) => i.type === "room").length + 1}`,
-          fill: "rgba(56,189,248,0.12)"
+          color: this.activeColor,
+          fill: hexToRgba(this.activeColor, 0.2)
         });
       } else if (this.tool === "stairs") {
         this.items.push({
@@ -983,7 +1318,8 @@ class CadStudioEngine {
           x: Math.min(s.x, p.x),
           y: Math.min(s.y, p.y),
           w: Math.max(PPM, Math.abs(p.x - s.x)),
-          h: Math.max(PPM * 1.5, Math.abs(p.y - s.y))
+          h: Math.max(PPM * 1.5, Math.abs(p.y - s.y)),
+          color: this.activeColor
         });
       }
 
@@ -1011,7 +1347,6 @@ class CadStudioEngine {
     );
   }
 
-  /* Inspector & Layers Panels */
   renderLayersPanel() {
     const el = document.getElementById("cad-layers-list");
     if (!el) return;
@@ -1021,7 +1356,7 @@ class CadStudioEngine {
       walls: "Walls & Partitions",
       openings: "Doors & Windows",
       structure: "Columns & Stairs",
-      furniture: "Furniture Blocks",
+      furniture: "Objects & Landscaping",
       dimensions: "Dimension Lines",
       labels: "Text Labels"
     };
@@ -1048,11 +1383,17 @@ class CadStudioEngine {
     if (!el) return;
     const it = this.items.find((i) => i.id === this.selectedId);
     if (!it) {
-      el.innerHTML = `<p class="text-xs text-muted">Click any wall, room, door, window, column, or furniture block with the <strong>Select</strong> tool to edit its exact properties.</p>`;
+      el.innerHTML = `<p class="text-xs text-muted">Click any room, wall, door, window, column, or object with <strong>Select</strong> to rename, resize, recolor, rotate, or duplicate it.</p>`;
       return;
     }
 
-    let fields = `<div class="badge badge-brand mb-3">${escapeHtml(it.type.toUpperCase())}</div>`;
+    const currentColor = it.color || "#38bdf8";
+    let fields = `
+      <div class="flex items-center justify-between mb-3">
+        <span class="badge badge-brand">${escapeHtml(it.kind ? it.kind.toUpperCase() : it.type.toUpperCase())}</span>
+        <input type="color" id="prop-color" value="${escapeHtml(currentColor)}" title="Element color" style="width:34px;height:28px;border:1px solid var(--border-default);border-radius:4px;cursor:pointer;" />
+      </div>
+    `;
 
     if (it.label !== undefined) {
       fields += `
@@ -1075,11 +1416,11 @@ class CadStudioEngine {
         <div class="grid grid-2 gap-2 mb-3">
           <div class="form-group">
             <label class="form-label text-xs">Width (m)</label>
-            <input type="number" step="0.25" min="0.5" class="form-control" id="prop-w" value="${(it.w / PPM).toFixed(2)}" />
+            <input type="number" step="0.25" min="0.4" class="form-control" id="prop-w" value="${(it.w / PPM).toFixed(2)}" />
           </div>
           <div class="form-group">
             <label class="form-label text-xs">Depth (m)</label>
-            <input type="number" step="0.25" min="0.5" class="form-control" id="prop-h" value="${(it.h / PPM).toFixed(2)}" />
+            <input type="number" step="0.25" min="0.4" class="form-control" id="prop-h" value="${(it.h / PPM).toFixed(2)}" />
           </div>
         </div>`;
     }
@@ -1088,15 +1429,30 @@ class CadStudioEngine {
         <div class="form-group mb-3">
           <label class="form-label text-xs">Opening Width (m)</label>
           <input type="number" step="0.1" min="0.6" max="4.0" class="form-control" id="prop-ow" value="${it.width || 0.9}" />
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block mb-2" id="prop-rot-btn">Rotate 90° (R)</button>`;
+        </div>`;
     }
 
-    fields += `<button type="button" class="btn btn-danger btn-sm btn-block mt-2" id="prop-del-btn">Delete Element</button>`;
+    fields += `
+      <div class="grid grid-2 gap-2 mt-2">
+        <button type="button" class="btn btn-outline btn-xs" id="prop-rot-btn">Rotate 90°</button>
+        <button type="button" class="btn btn-outline btn-xs" id="prop-dup-btn">Duplicate</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm btn-block mt-2" id="prop-del-btn">Delete Element</button>`;
     el.innerHTML = fields;
 
+    document.getElementById("prop-color")?.addEventListener("input", (e) => {
+      it.color = e.target.value;
+      if (it.type === "room") it.fill = hexToRgba(e.target.value, 0.2);
+      this.activeColor = e.target.value;
+      const cp = document.getElementById("cad-active-color");
+      if (cp) cp.value = e.target.value;
+      this.renderSwatches();
+      this.autosave();
+      this.render();
+    });
     document.getElementById("prop-label")?.addEventListener("input", (e) => {
       it.label = e.target.value;
+      this.autosave();
       this.render();
     });
     document.getElementById("prop-thick")?.addEventListener("change", (e) => {
@@ -1105,12 +1461,12 @@ class CadStudioEngine {
       this.render();
     });
     document.getElementById("prop-w")?.addEventListener("change", (e) => {
-      it.w = Math.max(0.5, Number(e.target.value) || 1) * PPM;
+      it.w = Math.max(0.4, Number(e.target.value) || 1) * PPM;
       this.pushHistory();
       this.render();
     });
     document.getElementById("prop-h")?.addEventListener("change", (e) => {
-      it.h = Math.max(0.5, Number(e.target.value) || 1) * PPM;
+      it.h = Math.max(0.4, Number(e.target.value) || 1) * PPM;
       this.pushHistory();
       this.render();
     });
@@ -1120,6 +1476,7 @@ class CadStudioEngine {
       this.render();
     });
     document.getElementById("prop-rot-btn")?.addEventListener("click", () => this.rotateSelected());
+    document.getElementById("prop-dup-btn")?.addEventListener("click", () => this.duplicateSelected());
     document.getElementById("prop-del-btn")?.addEventListener("click", () => this.deleteSelected());
   }
 
@@ -1140,14 +1497,7 @@ class CadStudioEngine {
       else if (it.type === "window") windows++;
     });
 
-    return {
-      totalArea,
-      totalWallM,
-      doors,
-      windows,
-      rooms,
-      estCostUSD: totalArea * 680
-    };
+    return { totalArea, totalWallM, doors, windows, rooms, estCostUSD: totalArea * 680 };
   }
 
   updateStats() {

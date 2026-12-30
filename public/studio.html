@@ -4,12 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2D Floor Plan &amp; CAD Studio — ApexStruct Studio</title>
-  <meta name="description" content="Browser-native 2D architectural floor plan designer with snap-to-grid walls, rooms, doors, windows, structural columns, stairs, dimensions, PNG/JSON export, 3D orbit viewing, and live area calculations." />
+  <meta name="description" content="Browser-native 2D architectural floor plan designer with custom colouring, 26 furniture/landscape/MEP objects, snap-to-grid walls, rooms, doors, windows, columns, stairs, dimensions, PNG/JSON export, 3D orbit viewing, and live area calculations." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <meta name="theme-color" content="#0b1929" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexStruct" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -19,7 +27,7 @@
       <!-- Top Studio Action Toolbar -->
       <div class="cad-topbar">
         <div class="cad-topbar-group">
-          <span class="badge badge-brand">CAD STUDIO v2</span>
+          <span class="badge badge-brand">CAD STUDIO PRO</span>
           <select id="cad-template" class="form-select" style="width:auto;padding:5px 10px;font-size:12px;" aria-label="Load blueprint template">
             <option value="">Load Template...</option>
             <option value="villa">Modern 3BR Courtyard Villa</option>
@@ -28,7 +36,7 @@
             <option value="blank">Blank Grid Sheet</option>
           </select>
 
-          <label class="check-label text-xs ml-2" style="margin-left:6px;">
+          <label class="check-label text-xs" style="margin-left:6px;">
             <input type="checkbox" id="cad-snap-toggle" checked />
             <span>Snap</span>
           </label>
@@ -42,6 +50,7 @@
         <div class="cad-topbar-group">
           <button type="button" class="btn btn-outline btn-xs" id="cad-undo" title="Undo (Ctrl+Z)">Undo</button>
           <button type="button" class="btn btn-outline btn-xs" id="cad-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-duplicate" title="Duplicate selected (Ctrl+D)">Duplicate</button>
           <button type="button" class="btn btn-outline btn-xs" id="cad-rotate" title="Rotate selected or next opening (R)">Rotate 90°</button>
           <button type="button" class="btn btn-outline btn-xs" id="cad-delete" title="Delete selected (Del)">Delete</button>
           <button type="button" class="btn btn-outline btn-xs" id="cad-sheet-toggle" title="Toggle Blueprint / Paper theme">Paper / Blueprint</button>
@@ -55,7 +64,7 @@
           </label>
           <button type="button" class="btn btn-outline btn-xs" id="cad-export-json">Save JSON</button>
           <button type="button" class="btn btn-secondary btn-xs" id="cad-export-png">Export PNG</button>
-          <a href="viewer3d.html" class="btn btn-success btn-xs" title="Orbit your 2D floor plan in interactive 3D">View in 3D &rarr;</a>
+          <a href="viewer3d.html" class="btn btn-success btn-xs" title="Orbit your coloured 2D plan in interactive 3D">View in 3D &rarr;</a>
           <button type="button" class="btn btn-primary btn-xs" id="cad-send-boq">Estimate Cost &rarr;</button>
         </div>
       </div>
@@ -100,9 +109,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 8v8M20 8v8"/></svg>
             <span>Dim</span>
           </button>
-          <button type="button" class="cad-tool-btn" data-cad-tool="furniture" title="Place Furniture Block">
+          <button type="button" class="cad-tool-btn" data-cad-tool="furniture" title="Place Furniture / Site Object">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"/><path d="M2 13h20v5H2zM5 18v2M19 18v2"/></svg>
-            <span>Block</span>
+            <span>Object</span>
           </button>
         </aside>
 
@@ -123,8 +132,8 @@
           </div>
         </div>
 
-        <!-- Right Properties & Layers Inspector -->
-        <aside class="cad-inspector" aria-label="CAD Properties and Layers">
+        <!-- Right Paint, Objects, Properties & Layers Inspector -->
+        <aside class="cad-inspector" aria-label="CAD Paint, Objects, Properties and Layers">
           <div class="cad-inspector-section">
             <div class="cad-inspector-title"><span>Live Quantities</span></div>
             <div class="calc-breakdown-row text-xs">
@@ -146,15 +155,18 @@
           </div>
 
           <div class="cad-inspector-section">
-            <div class="cad-inspector-title"><span>Furniture Block</span></div>
-            <select id="cad-furniture-kind" class="form-select" style="font-size:12px;">
-              <option value="sofa">Sofa 3-Seater (2.2×0.95m)</option>
-              <option value="bed">Queen Bed (1.8×2.0m)</option>
-              <option value="table">Dining Table (2.0×1.0m)</option>
-              <option value="island">Kitchen Island (2.2×0.85m)</option>
-              <option value="desk">Work Desk (1.6×0.8m)</option>
-              <option value="bath">Bath / Sanitary (1.6×0.8m)</option>
-            </select>
+            <div class="cad-inspector-title">
+              <span>Paint &amp; Material Colour</span>
+              <input type="color" id="cad-active-color" value="#38bdf8" title="Pick custom hex colour" style="width:28px;height:22px;border:1px solid var(--border-default);border-radius:4px;cursor:pointer;" />
+            </div>
+            <div id="cad-color-swatches" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <p class="text-xs text-muted mt-2">Applies to new elements or any selected item (synced to 3D!).</p>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Object Library (26+)</span></div>
+            <select id="cad-furniture-kind" class="form-select" style="font-size:12px;" aria-label="Choose object to place"></select>
+            <p class="text-xs text-muted mt-2">Pick any item, then click the blueprint to drop it.</p>
           </div>
 
           <div class="cad-inspector-section">
@@ -172,6 +184,7 @@
             <div class="flex flex-col gap-1 text-xs text-muted mono">
               <span>Scroll Wheel: Zoom</span>
               <span>Space + Drag: Pan</span>
+              <span>Ctrl + D: Duplicate</span>
               <span>R: Rotate 90°</span>
               <span>Del: Remove Element</span>
               <span>Ctrl + Z: Undo</span>
@@ -183,8 +196,8 @@
       <!-- Bottom Status Bar -->
       <div class="cad-statusbar">
         <span>SCALE: <strong>1m = 40px</strong> • METRIC (m / m²)</span>
-        <span>AUTOSAVE: <strong>ACTIVE (LOCAL)</strong></span>
-        <span>TIP: Click <strong>View in 3D &rarr;</strong> to orbit your plan from every angle</span>
+        <span>SYNC: <strong>COLOURS &amp; OBJECTS &rarr; 3D VIEWER</strong></span>
+        <span>TIP: Click <strong>View in 3D &rarr;</strong> to orbit your coloured design</span>
       </div>
     </section>
   </main>

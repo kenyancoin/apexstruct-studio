@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ApexStruct Studio — Shared UI Chrome, Theme, Currency, Modals &
-   Floating WhatsApp Chat + Quick Feedback Widget
+   ApexStruct Studio — Shared UI Chrome, Theme, Currency, Modals,
+   Floating WhatsApp Chat/Feedback Widget & PWA Install / Offline Engine
    ========================================================================== */
 
 import { CURRENCIES } from "../data/materials.js";
@@ -20,6 +20,7 @@ const PREFS = {
   currency: "apex_currency"
 };
 
+/* Crisp Inline SVG Icons */
 export const ICONS = {
   logo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01"/><path d="M15 10h.01"/></svg>`,
   chevron: `<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>`,
@@ -27,6 +28,7 @@ export const ICONS = {
   moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
   phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
   mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   whatsapp: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.2-1.63a11.9 11.9 0 0 0 5.86 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.2-3.51-8.43Zm-8.46 18.37h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.68.97.98-3.59-.24-.37a9.9 9.9 0 0 1-1.52-5.3c0-5.47 4.45-9.92 9.93-9.92a9.86 9.86 0 0 1 7.01 2.91 9.87 9.87 0 0 1 2.9 7.02c0 5.47-4.45 9.88-9.96 9.88Zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>`,
   compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
   layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
@@ -37,6 +39,7 @@ export const ICONS = {
   bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
 };
 
+/* Safe HTML escaping */
 export function escapeHtml(str) {
   return String(str ?? "")
     .replaceAll("&", "&amp;")
@@ -46,6 +49,7 @@ export function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 
+/* Currency & Number Formatting */
 export function getCurrency() {
   const saved = localStorage.getItem(PREFS.currency) || "USD";
   return CURRENCIES[saved] ? saved : "USD";
@@ -73,12 +77,17 @@ export function formatMoney(amountUSD, code = getCurrency(), compact = false) {
 
 export function formatDate(iso) {
   try {
-    return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return new Date(iso).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
   } catch {
     return String(iso || "");
   }
 }
 
+/* Theme & Accent Controls */
 export function getTheme() {
   return localStorage.getItem(PREFS.theme) || "light";
 }
@@ -110,7 +119,7 @@ function buildWhatsAppUrl(message) {
   return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
-/* Header, Topbar & Mobile Drawer */
+/* Header, Topbar & Mobile Navigation Drawer */
 export function renderHeader() {
   const mount = document.getElementById("site-header-mount");
   if (!mount) return;
@@ -135,7 +144,9 @@ export function renderHeader() {
         <div class="topbar-right">
           <label class="topbar-item" for="topbar-currency">
             Currency:
-            <select id="topbar-currency" class="topbar-select" data-currency-select aria-label="Display currency">${currencyOptions}</select>
+            <select id="topbar-currency" class="topbar-select" data-currency-select aria-label="Display currency">
+              ${currencyOptions}
+            </select>
           </label>
           <span class="topbar-item"><a href="admin.html">Admin Console</a></span>
         </div>
@@ -153,7 +164,9 @@ export function renderHeader() {
         </a>
 
         <nav class="nav-desktop" aria-label="Primary Navigation">
-          <div class="nav-item"><a href="index.html" class="nav-link ${isActive("index.html")}">Home</a></div>
+          <div class="nav-item">
+            <a href="index.html" class="nav-link ${isActive("index.html")}">Home</a>
+          </div>
           <div class="nav-item">
             <a href="services.html" class="nav-link ${isActive("services.html")}">Services ${ICONS.chevron}</a>
             <div class="nav-dropdown nav-dropdown-wide">
@@ -175,16 +188,32 @@ export function renderHeader() {
               </a>
             </div>
           </div>
-          <div class="nav-item"><a href="portfolio.html" class="nav-link ${isActive("portfolio.html")}">Portfolio</a></div>
-          <div class="nav-item"><a href="studio.html" class="nav-link ${isActive("studio.html")}">CAD Studio</a></div>
-          <div class="nav-item"><a href="calculator.html" class="nav-link ${isActive("calculator.html")}">BOQ Estimator</a></div>
-          <div class="nav-item"><a href="portal.html" class="nav-link ${isActive("portal.html")}">Client Portal</a></div>
-          <div class="nav-item"><a href="about.html" class="nav-link ${isActive("about.html")}">About</a></div>
+          <div class="nav-item">
+            <a href="portfolio.html" class="nav-link ${isActive("portfolio.html")}">Portfolio</a>
+          </div>
+          <div class="nav-item">
+            <a href="studio.html" class="nav-link ${isActive("studio.html")}">CAD Studio</a>
+          </div>
+          <div class="nav-item">
+            <a href="viewer3d.html" class="nav-link ${isActive("viewer3d.html")}">3D Viewer</a>
+          </div>
+          <div class="nav-item">
+            <a href="calculator.html" class="nav-link ${isActive("calculator.html")}">BOQ Estimator</a>
+          </div>
+          <div class="nav-item">
+            <a href="portal.html" class="nav-link ${isActive("portal.html")}">Portal</a>
+          </div>
+          <div class="nav-item">
+            <a href="about.html" class="nav-link ${isActive("about.html")}">About</a>
+          </div>
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="btn btn-outline btn-sm btn-hide-mobile hidden" data-pwa-install title="Install ApexStruct app on PC or phone">
+            ${ICONS.download} Install App
+          </button>
           <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle theme"></button>
-          <a href="contact.html" class="btn btn-primary btn-sm btn-hide-mobile">Request Quote ${ICONS.arrowRight}</a>
+          <a href="contact.html" class="btn btn-primary btn-sm btn-hide-mobile">Quote ${ICONS.arrowRight}</a>
           <button type="button" class="hamburger" id="mobile-menu-open" aria-label="Open navigation menu" aria-expanded="false">
             <span></span><span></span><span></span>
           </button>
@@ -206,6 +235,7 @@ export function renderHeader() {
         <a href="services.html" class="mobile-nav-link ${isActive("services.html")}">Services &amp; Disciplines</a>
         <a href="portfolio.html" class="mobile-nav-link ${isActive("portfolio.html")}">Project Portfolio</a>
         <a href="studio.html" class="mobile-nav-link ${isActive("studio.html")}">2D Floor Plan Studio</a>
+        <a href="viewer3d.html" class="mobile-nav-link ${isActive("viewer3d.html")}">3D Orbit &amp; Elevation Viewer</a>
         <a href="calculator.html" class="mobile-nav-link ${isActive("calculator.html")}">BOQ Cost Estimator</a>
         <a href="portal.html" class="mobile-nav-link ${isActive("portal.html")}">Client Portal</a>
         <a href="about.html" class="mobile-nav-link ${isActive("about.html")}">About &amp; Careers</a>
@@ -217,6 +247,9 @@ export function renderHeader() {
         </div>
       </div>
       <div class="mobile-drawer-footer">
+        <button type="button" class="btn btn-secondary btn-block hidden" data-pwa-install>
+          ${ICONS.download} Install App on Device
+        </button>
         <a href="${buildWhatsAppUrl("Hello ApexStruct Studio, I would like to discuss a project.")}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">Chat on WhatsApp</a>
         <a href="contact.html" class="btn btn-primary btn-block">Start Your Project</a>
       </div>
@@ -248,7 +281,9 @@ export function renderHeader() {
   });
 
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(getTheme() === "dark" ? "light" : "dark"));
+    btn.addEventListener("click", () => {
+      applyTheme(getTheme() === "dark" ? "light" : "dark");
+    });
   });
 
   const header = document.getElementById("site-header");
@@ -293,6 +328,7 @@ export function renderFooter() {
               <li><a href="index.html">Home Showcase</a></li>
               <li><a href="portfolio.html">Project Portfolio</a></li>
               <li><a href="studio.html">2D CAD Floor Plan Studio</a></li>
+              <li><a href="viewer3d.html">3D Orbit &amp; Elevation Viewer</a></li>
               <li><a href="calculator.html">BOQ &amp; Cost Estimator</a></li>
               <li><a href="portal.html">Client Project Portal</a></li>
             </ul>
@@ -327,6 +363,9 @@ export function renderFooter() {
               <input type="email" id="newsletter-email" placeholder="you@company.com" required aria-label="Email address" />
               <button type="submit" class="btn btn-primary btn-sm">Join</button>
             </form>
+            <button type="button" class="btn btn-outline-light btn-xs mt-4 hidden" data-pwa-install>
+              ${ICONS.download} Install PC / Mobile App
+            </button>
             <p class="text-xs mt-3" style="color:#64748b;">Zero spam. Unsubscribe anytime.</p>
           </div>
         </div>
@@ -337,7 +376,7 @@ export function renderFooter() {
             <span class="badge badge-dark">ISO 9001:2015</span>
             <span class="badge badge-dark">EDGE Certified</span>
             <span class="badge badge-dark">LEED Member</span>
-            <span class="badge badge-dark">BIM LOD 400</span>
+            <span class="badge badge-dark">PWA Offline Ready</span>
           </div>
         </div>
       </div>
@@ -362,7 +401,6 @@ export function renderFooter() {
           <button type="button" class="wa-tab-btn" data-wa-tab="wa-panel-feedback">Send Feedback</button>
         </div>
 
-        <!-- WhatsApp Tab -->
         <div class="wa-popover-body" id="wa-panel-chat">
           <p class="text-xs text-muted mb-3">Tap a quick topic or type a custom message to start chatting directly on WhatsApp.</p>
           <div class="wa-quick-grid">
@@ -381,7 +419,6 @@ export function renderFooter() {
           </div>
         </div>
 
-        <!-- Feedback Tab -->
         <div class="wa-popover-body hidden" id="wa-panel-feedback">
           <p class="text-xs text-muted mb-2">Rate your experience or suggest an improvement:</p>
           <div class="star-rating" id="wa-star-rating" aria-label="Star rating">
@@ -437,7 +474,6 @@ export function renderFooter() {
   window.addEventListener("scroll", () => btt?.classList.toggle("is-visible", window.scrollY > 420), { passive: true });
   btt?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  // Floating WhatsApp + Feedback Widget Logic
   initFloatingWidget();
 }
 
@@ -456,7 +492,6 @@ function initFloatingWidget() {
   toggleBtn?.addEventListener("click", () => setOpen(!popover.classList.contains("is-open")));
   closeBtn?.addEventListener("click", () => setOpen(false));
 
-  // Tab toggle
   document.querySelectorAll("[data-wa-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-wa-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
@@ -466,20 +501,19 @@ function initFloatingWidget() {
     });
   });
 
-  // Quick WhatsApp preset chips
   document.querySelectorAll("[data-wa-preset]").forEach((chip) => {
     chip.addEventListener("click", () => {
       if (msgInput) msgInput.value = chip.dataset.waPreset;
     });
   });
 
-  // Open WhatsApp with typed message
   sendBtn?.addEventListener("click", () => {
-    const text = msgInput?.value.trim() || "Hello ApexStruct Studio, I would like to inquire about your construction design services.";
+    const text =
+      msgInput?.value.trim() ||
+      "Hello ApexStruct Studio, I would like to inquire about your construction design services.";
     window.open(buildWhatsAppUrl(text), "_blank", "noopener,noreferrer");
   });
 
-  // Star rating state
   let rating = 5;
   const paintStars = (val) => {
     document.querySelectorAll("#wa-star-rating .star-btn").forEach((b) => {
@@ -493,7 +527,6 @@ function initFloatingWidget() {
     });
   });
 
-  // Feedback submit -> save + offer WhatsApp notice
   document.getElementById("wa-feedback-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("fb-name")?.value.trim() || "Website Visitor";
@@ -518,11 +551,14 @@ function initFloatingWidget() {
       setOpen(false);
       showToast("Thank You!", "Your feedback has been recorded.", "success");
     } catch {
-      window.open(buildWhatsAppUrl(`Website Feedback (${rating}/5 ★) from ${name}: ${message}`), "_blank", "noopener,noreferrer");
+      window.open(
+        buildWhatsAppUrl(`Website Feedback (${rating}/5 ★) from ${name}: ${message}`),
+        "_blank",
+        "noopener,noreferrer"
+      );
     }
   });
 
-  // Direct email feedback option
   document.getElementById("fb-email-btn")?.addEventListener("click", () => {
     const name = document.getElementById("fb-name")?.value.trim() || "Website Visitor";
     const message = document.getElementById("fb-message")?.value.trim() || "";
@@ -532,6 +568,135 @@ function initFloatingWidget() {
   });
 }
 
+/* ==========================================================================
+   Progressive Web App (PWA) Engine — Install Prompt, iOS Guide & SW Updates
+   ========================================================================== */
+
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosSafari() {
+  const ua = window.navigator.userAgent;
+  const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  return isIos && isSafari;
+}
+
+function setInstallButtonsVisible(show) {
+  document.querySelectorAll("[data-pwa-install]").forEach((btn) => {
+    btn.classList.toggle("hidden", !show);
+  });
+}
+
+function showIosInstallModal() {
+  openModal({
+    size: "sm",
+    title: "Install ApexStruct on iPhone / iPad",
+    subtitle: "Launch full-screen right from your Home Screen with offline support.",
+    bodyHtml: `
+      <ol class="flex flex-col gap-3 text-sm" style="list-style:decimal;padding-left:1.25rem;">
+        <li>Tap the <strong>Share</strong> icon (square with arrow pointing up) at the bottom of Safari.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong> in the top-right corner.</li>
+      </ol>
+      <div class="alert alert-info mt-4 text-xs">
+        Once installed, your 2D CAD Studio, 3D Viewer, and BOQ Estimator open like a native app even offline!
+      </div>
+    `,
+    footerHtml: `<button type="button" class="btn btn-primary btn-sm" data-modal-close>Got It</button>`
+  });
+}
+
+export function initPwa() {
+  // Capture Chrome/Edge/Android install prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!isStandaloneMode()) {
+      setInstallButtonsVisible(true);
+    }
+  });
+
+  // Hide install buttons after successful install
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    setInstallButtonsVisible(false);
+    showToast("App Installed!", "ApexStruct Studio is now on your home screen / desktop.", "success");
+  });
+
+  // Show manual install guide button on iOS Safari if not installed yet
+  if (!isStandaloneMode() && isIosSafari()) {
+    setInstallButtonsVisible(true);
+  }
+
+  // Wire all Install App buttons (header, mobile drawer, footer)
+  document.querySelectorAll("[data-pwa-install]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          setInstallButtonsVisible(false);
+        }
+        deferredInstallPrompt = null;
+      } else if (isIosSafari()) {
+        showIosInstallModal();
+      } else {
+        showToast(
+          "Install via Browser",
+          "Use your browser menu → Install App / Add to Home Screen.",
+          "info",
+          5000
+        );
+      }
+    });
+  });
+
+  // Register Service Worker on https:// or localhost
+  const canRegister =
+    "serviceWorker" in navigator &&
+    (window.location.protocol === "https:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1");
+
+  if (canRegister) {
+    navigator.serviceWorker
+      .register("./sw.js", { scope: "./" })
+      .then((reg) => {
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              showToast(
+                "Update Ready",
+                "A newer version of ApexStruct is downloaded. Refresh to update.",
+                "info",
+                7000
+              );
+            }
+          });
+        });
+      })
+      .catch((err) => console.warn("Service Worker registration skipped:", err));
+  }
+
+  // Live connectivity feedback toasts
+  window.addEventListener("offline", () => {
+    showToast("You Are Offline", "Cached CAD Studio, 3D Viewer & BOQ tools remain available.", "warning", 5000);
+  });
+  window.addEventListener("online", () => {
+    showToast("Back Online", "Internet connection restored.", "success", 3200);
+  });
+}
+
+/* Toast Notification Engine */
 export function showToast(title, message = "", type = "info", duration = 4200) {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -563,6 +728,7 @@ export function showToast(title, message = "", type = "info", duration = 4200) {
   if (duration > 0) setTimeout(remove, duration);
 }
 
+/* Dynamic Modal Helper */
 export function openModal({ title = "", subtitle = "", bodyHtml = "", footerHtml = "", size = "" }) {
   closeModal();
   const backdrop = document.createElement("div");
@@ -607,6 +773,7 @@ export function closeModal() {
   }
 }
 
+/* Accordions */
 export function initAccordions(root = document) {
   root.querySelectorAll(".accordion").forEach((acc) => {
     acc.addEventListener("click", (e) => {
@@ -629,6 +796,7 @@ export function initAccordions(root = document) {
   });
 }
 
+/* Tabs */
 export function initTabs(root = document) {
   root.querySelectorAll("[data-tabs]").forEach((group) => {
     group.addEventListener("click", (e) => {
@@ -637,12 +805,15 @@ export function initTabs(root = document) {
       const targetId = btn.dataset.tabTarget;
       group.querySelectorAll("[data-tab-target]").forEach((b) => b.classList.toggle("is-active", b === btn));
       const scope = group.closest("[data-tab-scope]") || document;
-      scope.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.toggle("is-active", panel.id === targetId));
+      scope.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("is-active", panel.id === targetId);
+      });
       window.dispatchEvent(new CustomEvent("apex:tabchange", { detail: { targetId } }));
     });
   });
 }
 
+/* Scroll Reveal Observer */
 export function initScrollReveal() {
   const nodes = document.querySelectorAll(".reveal");
   if (!nodes.length) return;
@@ -664,6 +835,7 @@ export function initScrollReveal() {
   nodes.forEach((n) => io.observe(n));
 }
 
+/* Animated KPI Counters */
 export function initCounters() {
   const els = document.querySelectorAll("[data-count-to]");
   if (!els.length) return;
@@ -698,6 +870,7 @@ export function initCounters() {
   els.forEach((el) => io.observe(el));
 }
 
+/* File Download Helper */
 export function downloadFile(filename, content, mimeType = "text/plain;charset=utf-8") {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -710,6 +883,7 @@ export function downloadFile(filename, content, mimeType = "text/plain;charset=u
   URL.revokeObjectURL(url);
 }
 
+/* Master Bootstrap */
 export function bootApp() {
   applyAccent(localStorage.getItem(PREFS.accent) || "amber");
   renderHeader();
@@ -719,6 +893,7 @@ export function bootApp() {
   initTabs();
   initScrollReveal();
   initCounters();
+  initPwa();
 }
 
 document.addEventListener("DOMContentLoaded", bootApp);

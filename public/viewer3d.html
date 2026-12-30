@@ -4,12 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Orbit &amp; Elevation Viewer — ApexStruct Studio</title>
-  <meta name="description" content="Inspect your ApexStruct 2D floor plans in interactive 3D from any angle — orbit 360°, view architectural elevations, extrude multiple storeys, adjust sun shading, and export PNG or .OBJ models." />
+  <meta name="description" content="Inspect your coloured ApexStruct 2D floor plans and 26+ architectural objects in interactive 3D from any angle — orbit 360°, apply material palettes, view elevations, extrude storeys, and export PNG or .OBJ models." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <meta name="theme-color" content="#0b1929" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexStruct" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -19,9 +27,9 @@
       <!-- Top Viewer Action Toolbar -->
       <div class="cad-topbar">
         <div class="cad-topbar-group">
-          <span class="badge badge-brand">3D ORBIT VIEWER</span>
+          <span class="badge badge-brand">3D VIEWER PRO</span>
           <a href="studio.html" class="btn btn-outline btn-xs">&larr; Back to 2D CAD</a>
-          <button type="button" class="btn btn-outline btn-xs" id="v3d-reload-studio" title="Reload latest autosaved 2D floor plan">
+          <button type="button" class="btn btn-outline btn-xs" id="v3d-reload-studio" title="Reload latest coloured 2D floor plan & objects">
             Sync 2D Plan
           </button>
           <select id="v3d-template-select" class="form-select" style="width:auto;padding:4px 10px;font-size:12px;" aria-label="Load 3D sample template">
@@ -107,8 +115,8 @@
           </div>
         </div>
 
-        <!-- Right 3D Extrusion & Lighting Inspector -->
-        <aside class="cad-inspector" aria-label="3D model settings and metrics">
+        <!-- Right Materials, Colours, Extrusion & Metrics Inspector -->
+        <aside class="cad-inspector" aria-label="3D model settings, colours and metrics">
           <div class="cad-inspector-section">
             <div class="cad-inspector-title"><span>Model Summary</span></div>
             <div class="calc-breakdown-row text-xs">
@@ -130,6 +138,41 @@
             <div class="calc-breakdown-row text-xs">
               <span class="text-muted">Geometry</span>
               <strong class="mono" id="v3d-stat-faces">0 faces</strong>
+            </div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Materials &amp; Colours</span></div>
+            <div class="flex flex-wrap gap-1 mb-3">
+              <button type="button" class="badge" data-v3d-palette="concrete">Concrete</button>
+              <button type="button" class="badge" data-v3d-palette="terracotta">Terracotta</button>
+              <button type="button" class="badge" data-v3d-palette="coastal">Coastal</button>
+              <button type="button" class="badge" data-v3d-palette="timber">Timber</button>
+              <button type="button" class="badge" data-v3d-palette="midnight">Slate</button>
+            </div>
+
+            <label class="cad-layer-row mb-3">
+              <span>Override 2D Wall Colours</span>
+              <input type="checkbox" id="v3d-override-colors" />
+            </label>
+
+            <div class="grid grid-2 gap-2 text-xs">
+              <label class="flex items-center justify-between gap-2" style="background:var(--bg-surface-alt);padding:5px 8px;border-radius:4px;">
+                <span>Walls</span>
+                <input type="color" id="v3d-color-wall" value="#e2e8f0" style="width:28px;height:22px;border:0;cursor:pointer;" />
+              </label>
+              <label class="flex items-center justify-between gap-2" style="background:var(--bg-surface-alt);padding:5px 8px;border-radius:4px;">
+                <span>Roof</span>
+                <input type="color" id="v3d-color-roof" value="#475569" style="width:28px;height:22px;border:0;cursor:pointer;" />
+              </label>
+              <label class="flex items-center justify-between gap-2" style="background:var(--bg-surface-alt);padding:5px 8px;border-radius:4px;">
+                <span>Slab</span>
+                <input type="color" id="v3d-color-slab" value="#94a3b8" style="width:28px;height:22px;border:0;cursor:pointer;" />
+              </label>
+              <label class="flex items-center justify-between gap-2" style="background:var(--bg-surface-alt);padding:5px 8px;border-radius:4px;">
+                <span>Accent</span>
+                <input type="color" id="v3d-color-accent" value="#d97706" style="width:28px;height:22px;border:0;cursor:pointer;" />
+              </label>
             </div>
           </div>
 
@@ -169,11 +212,11 @@
                 <input type="checkbox" id="v3d-roof-toggle" />
               </label>
               <label class="cad-layer-row">
-                <span>Furniture Blocks</span>
+                <span>Objects &amp; Landscaping</span>
                 <input type="checkbox" id="v3d-furn-toggle" checked />
               </label>
               <label class="cad-layer-row">
-                <span>Ground Grid &amp; Axes</span>
+                <span>Ground Grid</span>
                 <input type="checkbox" id="v3d-grid-toggle" checked />
               </label>
               <label class="cad-layer-row">
@@ -186,7 +229,7 @@
           <div class="cad-inspector-section">
             <div class="cad-inspector-title"><span>Next Steps</span></div>
             <div class="flex flex-col gap-2">
-              <a href="studio.html" class="btn btn-outline btn-sm btn-block">Edit Floor Plan in 2D</a>
+              <a href="studio.html" class="btn btn-outline btn-sm btn-block">Edit Colours &amp; Objects in 2D</a>
               <a href="calculator.html" class="btn btn-primary btn-sm btn-block">Estimate Full BOQ Cost</a>
               <a href="contact.html" class="btn btn-soft btn-sm btn-block">Send to Our Engineers</a>
             </div>
@@ -196,9 +239,9 @@
 
       <!-- Bottom Status Bar -->
       <div class="cad-statusbar">
-        <span>ENGINE: <strong>PURE HTML5 CANVAS 3D</strong> • ZERO EXTERNAL LIBRARIES</span>
-        <span>TIP: Turn <strong>Roof Slab</strong> off to inspect inside every room from above</span>
-        <span>EXPORT: <strong>.OBJ</strong> opens directly in Blender, SketchUp &amp; AutoCAD</span>
+        <span>OBJECTS: <strong>TREES • POOL • CAR • SOLAR • TANKS • FURNITURE</strong></span>
+        <span>TIP: Turn <strong>Roof Slab</strong> off to peek inside coloured rooms</span>
+        <span>EXPORT: <strong>.OBJ</strong> opens in Blender, SketchUp &amp; AutoCAD</span>
       </div>
     </section>
   </main>
