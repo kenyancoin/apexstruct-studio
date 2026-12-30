@@ -1,5 +1,5 @@
-/* ==========================================================================
-   ApexStruct Studio — Client Presentation Sheet / Proposal Export Engine
+﻿/* ==========================================================================
+   ApexStruct Studio â€” Client Presentation Sheet / Proposal Export Engine
    Upgrade #4
    Pulls active CAD design (or any saved library project), runs Compound+House
    BOQ via ApexCompoundBoq, embeds 2D/3D snapshots (auto-stored or uploaded),
@@ -50,7 +50,7 @@
     ];
     saved.forEach((proj) => {
       const sum = proj.summary || { areaSqm: 0 };
-      opts.push(`<option value="${escapeHtml(proj.id)}">${escapeHtml(proj.name)} (${sum.areaSqm} m²)</option>`);
+      opts.push(`<option value="${escapeHtml(proj.id)}">${escapeHtml(proj.name)} (${sum.areaSqm} mÂ²)</option>`);
     });
     sel.innerHTML = opts.join('');
     sel.value = '__autosave__';
@@ -165,7 +165,7 @@
     document.getElementById('sheet-kpis').innerHTML = `
       <div class="upg-kpi-card" style="background:#f8fafc; border-color:#cbd5e1;">
         <div class="upg-kpi-label" style="color:#475569;">Total Floor Area</div>
-        <div class="upg-kpi-value" style="color:#0f172a; font-size:1.25rem;">${latestResult.totalGfaSqm.toLocaleString('en-US')} m²</div>
+        <div class="upg-kpi-value" style="color:#0f172a; font-size:1.25rem;">${latestResult.totalGfaSqm.toLocaleString('en-US')} mÂ²</div>
         <div class="upg-kpi-sub" style="color:#64748b;">${floors} storey(s) &bull; ${latestResult.metrics.roomCount} rooms</div>
       </div>
       <div class="upg-kpi-card" style="background:#f8fafc; border-color:#cbd5e1;">
@@ -188,7 +188,7 @@
     /* Room Schedule */
     const rooms = latestResult.metrics.roomSchedule || [];
     document.getElementById('sheet-room-total').textContent =
-      `Ground Footprint: ${latestResult.metrics.houseFootprintSqm.toLocaleString('en-US')} m²`;
+      `Ground Footprint: ${latestResult.metrics.houseFootprintSqm.toLocaleString('en-US')} mÂ²`;
     const roomsBody = document.getElementById('sheet-rooms-body');
     if (rooms.length === 0) {
       roomsBody.innerHTML = '<tr><td colspan="5">No CAD rooms detected yet. Draw rooms in CAD Studio or load the Compound template to populate this schedule automatically.</td></tr>';
@@ -204,13 +204,13 @@
       `).join('') + `
         <tr class="is-total">
           <td colspan="4">TOTAL GROUND FLOOR FOOTPRINT</td>
-          <td class="is-num">${latestResult.metrics.houseFootprintSqm.toFixed(2)} m²</td>
+          <td class="is-num">${latestResult.metrics.houseFootprintSqm.toFixed(2)} mÂ²</td>
         </tr>
       `;
     }
 
     /* BOQ Table */
-    document.getElementById('sheet-tier-badge').textContent = `${latestResult.tierLabel} • ${curr}`;
+    document.getElementById('sheet-tier-badge').textContent = `${latestResult.tierLabel} â€¢ ${curr}`;
     const boqRows = latestResult.lines.map((line) => `
       <tr>
         <td>${escapeHtml(line.category)}</td>
@@ -264,10 +264,10 @@
 
     /* WhatsApp Summary Button */
     const waText = [
-      `ApexStruct Studio Proposal — ${ref}`,
+      `ApexStruct Studio Proposal â€” ${ref}`,
       `Project: ${title}`,
       `Client: ${client} | Location: ${location}`,
-      `GFA: ${latestResult.totalGfaSqm} m² (${floors} storey)`,
+      `GFA: ${latestResult.totalGfaSqm} mÂ² (${floors} storey)`,
       `Est. Total: ${money(latestResult.grandTotalUsd)} (${latestResult.tierLabel})`,
       `Contact: +254 745 453 169 | cointechke@gmail.com`
     ].join('\n');
@@ -371,8 +371,8 @@
     });
 
     window.addEventListener('apex:currency', (ev) => {
-      if (currSel && ev.detail && ev.detail.currency) {
-        currSel.value = ev.detail.currency;
+      if (currSel && ev.detail && (ev.detail.code || ev.detail.currency)) {
+        currSel.value = ev.detail.code || ev.detail.currency;
       }
       renderProposal();
     });

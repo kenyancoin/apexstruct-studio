@@ -5,7 +5,7 @@
    Calculator, NCA Approvals Checklist, A4/A3 Proposal PDF, Walkthrough & HUD.
    ========================================================================== */
 
-const CACHE_VERSION = "apexstruct-pwa-v5";
+const CACHE_VERSION = "apexstruct-pwa-v6";
 const OFFLINE_URL = "./offline.html";
 
 const PRECACHE_URLS = [
