@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services &amp; Engineering Disciplines — ApexStruct Studio</title>
+  <meta name="description" content="Explore ApexStruct architectural design, structural engineering, MEP & solar systems, quantity surveying, interior architecture, and turnkey construction services." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container-wide page-hero-inner">
+        <div class="breadcrumbs">
+          <a href="index.html">Home</a> <span>/</span> <span>Services</span>
+        </div>
+        <span class="eyebrow">8 Integrated Disciplines</span>
+        <h1 class="mt-2">Full-Lifecycle Architecture, Engineering &amp; Turnkey Delivery</h1>
+        <p>Commission a single specialist service or bundle all disciplines into one clash-free BIM contract with transparent per-square-meter fee benchmarks.</p>
+      </div>
+    </section>
+
+    <!-- Jump Links -->
+    <section class="section-sm section-alt">
+      <div class="container-wide">
+        <div class="filter-chips" id="services-jump-bar"></div>
+      </div>
+    </section>
+
+    <!-- Detailed Service Cards -->
+    <section class="section">
+      <div class="container-wide">
+        <div class="flex flex-col gap-8" id="services-list-container"></div>
+      </div>
+    </section>
+
+    <!-- Delivery Standards Comparison Table -->
+    <section class="section section-alt">
+      <div class="container-wide">
+        <div class="section-header centered">
+          <span class="eyebrow">Engagement Models</span>
+          <h2>Choose the Contract Structure That Fits Your Risk Profile</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Deliverable / Responsibility</th>
+                <th>Design-Only Pack</th>
+                <th>Design + Supervision</th>
+                <th>Turnkey Design-Build</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Concept, BIM &amp; Permit Working Drawings</strong></td>
+                <td><span class="badge badge-success">Included</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+              </tr>
+              <tr>
+                <td><strong>Structural &amp; MEP Calculations + BOQ</strong></td>
+                <td><span class="badge badge-success">Included</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+              </tr>
+              <tr>
+                <td><strong>Weekly Site QA/QC &amp; Valuation Audits</strong></td>
+                <td><span class="badge">Optional</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+                <td><span class="badge badge-success">Included</span></td>
+              </tr>
+              <tr>
+                <td><strong>Labor, Materials &amp; Site Safety Management</strong></td>
+                <td><span class="badge">Client Contractor</span></td>
+                <td><span class="badge">Client Contractor</span></td>
+                <td><span class="badge badge-success">ApexStruct</span></td>
+              </tr>
+              <tr>
+                <td><strong>Live Client Portal &amp; Gantt Progress Logs</strong></td>
+                <td><span class="badge badge-info">Design Phase</span></td>
+                <td><span class="badge badge-success">Full Build</span></td>
+                <td><span class="badge badge-success">Full Build</span></td>
+              </tr>
+              <tr>
+                <td><strong>Structural Integrity Warranty</strong></td>
+                <td><span class="badge">Design Liability</span></td>
+                <td><span class="badge">Supervision PI</span></td>
+                <td><span class="badge badge-brand">10-Year Warranty</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full FAQ -->
+    <section class="section">
+      <div class="container-narrow">
+        <div class="section-header centered">
+          <span class="eyebrow">Frequently Asked</span>
+          <h2>Technical &amp; Commercial FAQ</h2>
+        </div>
+        <div class="accordion" id="services-faq-accordion"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module">
+    import { SERVICES_DATA, FAQ_DATA } from "./js/data/services.js";
+    import { escapeHtml, formatMoney, initAccordions } from "./js/core/ui.js";
+
+    const jumpBar = document.getElementById("services-jump-bar");
+    if (jumpBar) {
+      jumpBar.innerHTML = SERVICES_DATA.map(
+        (s) => `<a href="#${escapeHtml(s.id)}" class="chip">${escapeHtml(s.title.split("&")[0].trim())}</a>`
+      ).join("");
+    }
+
+    function renderServices() {
+      const container = document.getElementById("services-list-container");
+      if (!container) return;
+      container.innerHTML = SERVICES_DATA.map((s) => `
+        <article id="${escapeHtml(s.id)}" class="service-detail-card reveal is-visible">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-brand">${escapeHtml(s.code)}</span>
+              ${s.sectors.map((sec) => `<span class="badge">${escapeHtml(sec)}</span>`).join("")}
+            </div>
+            <h2>${escapeHtml(s.title)}</h2>
+            <p class="lead mt-2">${escapeHtml(s.tagline)}</p>
+            <p class="mt-4">${escapeHtml(s.summary)}</p>
+            <div class="deliverables-list">
+              ${s.deliverables.map((d) => `
+                <div class="deliverable-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>${escapeHtml(d)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="service-rate-box">
+            <span class="text-xs mono text-muted uppercase">Indicative Fee Benchmark</span>
+            <div class="kpi-value mt-2 text-brand">${formatMoney(s.ratePerSqmUSD)} <span class="text-sm text-muted fw-normal">/ m²</span></div>
+            <p class="text-xs text-muted mt-2">Typical delivery window: <strong>${escapeHtml(s.timeline)}</strong></p>
+            <hr style="margin:1.25rem 0;" />
+            <div class="flex flex-col gap-2">
+              <a href="contact.html" class="btn btn-primary btn-block">Request Scope Proposal</a>
+              <a href="calculator.html" class="btn btn-outline btn-block">Estimate Full Build Cost</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    const faqEl = document.getElementById("services-faq-accordion");
+    if (faqEl) {
+      faqEl.innerHTML = FAQ_DATA.map((f, i) => `
+        <div class="accordion-item ${i === 0 ? "is-open" : ""}">
+          <button type="button" class="accordion-trigger">
+            <span>${escapeHtml(f.q)}</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="accordion-content" style="${i === 0 ? "max-height:280px;" : ""}">
+            <div class="accordion-content-inner">${escapeHtml(f.a)}</div>
+          </div>
+        </div>
+      `).join("");
+      initAccordions(faqEl.parentElement);
+    }
+
+    renderServices();
+    window.addEventListener("apex:currency", renderServices);
+  </script>
+</body>
+</html>

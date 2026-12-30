@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Project Portal — ApexStruct Studio</title>
+  <meta name="description" content="Track active construction projects with live Gantt schedules, weekly site engineering logs, drawing vaults, milestone invoices, and RFI messaging." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <!-- Login Gate -->
+    <section class="section" id="portal-login-gate">
+      <div class="container">
+        <div class="card card-elevated login-gate">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-brand mb-2">Secure Client Access</span>
+              <h3>Client Project Portal</h3>
+              <p class="text-xs text-muted mt-1">Monitor live site logs, Gantt milestones, drawings, and invoices.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="portal-login-form" class="flex flex-col gap-4">
+              <div class="form-group">
+                <label class="form-label" for="portal-email">Email Address</label>
+                <input type="email" id="portal-email" class="form-control" placeholder="client@apexstruct.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="portal-password">Password</label>
+                <input type="password" id="portal-password" class="form-control" placeholder="Enter password" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Project Portal</button>
+            </form>
+
+            <div class="alert alert-info mt-5">
+              <div class="w-full">
+                <strong class="text-xs uppercase mono">Demo Portal Credentials</strong>
+                <p class="text-xs mono mt-1">Email: client@apexstruct.com<br/>Pass: ClientDemo!2026</p>
+                <button type="button" class="btn btn-outline btn-xs mt-3" id="portal-demo-fill">Auto-Fill Demo Login</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Portal App Shell -->
+    <section class="app-shell hidden" id="portal-app-shell">
+      <aside class="app-sidebar">
+        <div>
+          <span class="badge badge-brand mb-2" id="portal-mode-badge">Live Connected</span>
+          <h4 id="portal-user-name">Client</h4>
+          <p class="text-xs mono text-muted mt-1" id="portal-project-code">PRJ-2026-031</p>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Portal sections">
+          <div class="sidebar-label">Project Workspace</div>
+          <button type="button" class="sidebar-btn is-active" data-portal-panel="portal-panel-overview">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Overview
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-portal-panel="portal-panel-schedule">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h12M3 12h18M9 18h12"/></svg>
+              Gantt Schedule
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-portal-panel="portal-panel-logs">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              Site Logs
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-portal-panel="portal-panel-docs">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Document Vault
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-portal-panel="portal-panel-invoices">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              Valuations &amp; Invoices
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-portal-panel="portal-panel-rfis">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              RFI &amp; Messages
+            </span>
+          </button>
+        </nav>
+
+        <div class="mt-auto" style="margin-top:auto;">
+          <button type="button" class="btn btn-outline btn-sm btn-block" id="portal-logout-btn">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <!-- Panel 1: Overview -->
+        <div class="app-panel is-active" id="portal-panel-overview">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="eyebrow">Active Construction</span>
+              <h2 class="mt-1" id="portal-project-title">Loading project...</h2>
+              <p class="text-sm text-muted" id="portal-project-location"></p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs mono text-muted uppercase">Target Handover</div>
+              <strong class="text-lg text-brand" id="portal-handover-date">—</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-4 gap-4 mb-6">
+            <div class="kpi-card">
+              <div class="kpi-label">Overall Completion</div>
+              <div class="kpi-value" id="portal-kpi-progress">0%</div>
+              <div class="progress mt-3"><div class="progress-bar" id="portal-progress-bar" style="width:0%"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Contract Sum</div>
+              <div class="kpi-value" id="portal-kpi-contract">$0</div>
+              <div class="kpi-meta">Certified fixed-scope</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Certified Paid</div>
+              <div class="kpi-value text-success" id="portal-kpi-paid">$0</div>
+              <div class="kpi-meta">Balance: <span id="portal-kpi-balance">$0</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Safety Record</div>
+              <div class="kpi-value" id="portal-kpi-safety">0 days</div>
+              <div class="kpi-meta">Zero lost-time incidents</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2 gap-6">
+            <div class="card">
+              <div class="card-header"><h4>Key Project Team</h4></div>
+              <div class="card-body flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="avatar">SL</div>
+                  <div><strong id="portal-lead-engineer">—</strong><div class="text-xs text-muted">Resident Structural Engineer</div></div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="avatar">DM</div>
+                  <div><strong id="portal-lead-architect">—</strong><div class="text-xs text-muted">Lead Project Architect</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card-blueprint">
+              <div class="card-body">
+                <span class="badge badge-brand mb-3">Quick Actions</span>
+                <h4>Need an Architectural Clarification?</h4>
+                <p class="text-sm mt-2">Submit a Request for Information (RFI) directly to your Lead Engineer or review the latest structural cube test certificates inside the Document Vault.</p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <a href="calculator.html" class="btn btn-primary btn-sm">Open BOQ Tool</a>
+                  <a href="studio.html" class="btn btn-outline-light btn-sm">CAD Studio</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Gantt Schedule -->
+        <div class="app-panel" id="portal-panel-schedule">
+          <div class="mb-6">
+            <span class="eyebrow">Baseline Program</span>
+            <h2 class="mt-1">12-Month Construction Gantt Timeline</h2>
+            <p class="text-sm text-muted">Track completed work packages (green), active critical-path tasks (amber), and upcoming phases (slate).</p>
+          </div>
+          <div id="portal-gantt-mount"></div>
+        </div>
+
+        <!-- Panel 3: Weekly Site Logs -->
+        <div class="app-panel" id="portal-panel-logs">
+          <div class="mb-6">
+            <span class="eyebrow">Site Engineering Reports</span>
+            <h2 class="mt-1">Progress &amp; Quality Inspection Logs</h2>
+          </div>
+          <div class="timeline" id="portal-site-logs"></div>
+        </div>
+
+        <!-- Panel 4: Document Vault -->
+        <div class="app-panel" id="portal-panel-docs">
+          <div class="mb-6">
+            <span class="eyebrow">Controlled Drawings</span>
+            <h2 class="mt-1">Project Document &amp; Certificate Vault</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Discipline</th>
+                  <th>Size</th>
+                  <th>Updated</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="portal-docs-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 5: Invoices & Valuations -->
+        <div class="app-panel" id="portal-panel-invoices">
+          <div class="mb-6">
+            <span class="eyebrow">Financial Ledger</span>
+            <h2 class="mt-1">Interim Valuations &amp; Payment Milestones</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Invoice ID</th>
+                  <th>Milestone Description</th>
+                  <th class="num">Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="portal-invoices-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 6: RFI Thread -->
+        <div class="app-panel" id="portal-panel-rfis">
+          <div class="mb-6">
+            <span class="eyebrow">Direct Engineering Channel</span>
+            <h2 class="mt-1">Requests for Information (RFI)</h2>
+          </div>
+
+          <div class="card mb-6">
+            <div class="card-header"><h4>Log New RFI Question</h4></div>
+            <div class="card-body">
+              <form id="portal-rfi-form" class="flex flex-col gap-4">
+                <div class="form-group">
+                  <label class="form-label" for="rfi-subject">Subject / Drawing Ref</label>
+                  <input type="text" id="rfi-subject" class="form-control" placeholder="e.g., Master Bath Vanity Tile Finish" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfi-message">Question / Clarification Needed</label>
+                  <textarea id="rfi-message" class="form-textarea" placeholder="Describe your question clearly for the project engineer..." required></textarea>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary">Submit RFI to Engineer</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="portal-rfi-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/portal.js"></script>
+</body>
+</html>

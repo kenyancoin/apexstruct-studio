@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Floor Plan &amp; CAD Studio — ApexStruct Studio</title>
+  <meta name="description" content="Browser-native 2D architectural floor plan designer with snap-to-grid walls, rooms, doors, windows, structural columns, stairs, dimensions, PNG/JSON export, and live area calculations." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="cad-shell" aria-label="Interactive 2D CAD Floor Plan Studio">
+      <!-- Top Studio Action Toolbar -->
+      <div class="cad-topbar">
+        <div class="cad-topbar-group">
+          <span class="badge badge-brand">CAD STUDIO v2</span>
+          <select id="cad-template" class="form-select" style="width:auto;padding:5px 10px;font-size:12px;" aria-label="Load blueprint template">
+            <option value="">Load Template...</option>
+            <option value="villa">Modern 3BR Courtyard Villa</option>
+            <option value="office">Commercial Office Suite</option>
+            <option value="studio">Open-Plan Studio Apt</option>
+            <option value="blank">Blank Grid Sheet</option>
+          </select>
+
+          <label class="check-label text-xs ml-2" style="margin-left:6px;">
+            <input type="checkbox" id="cad-snap-toggle" checked />
+            <span>Snap</span>
+          </label>
+          <select id="cad-snap-size" class="form-select" style="width:auto;padding:4px 8px;font-size:12px;" aria-label="Grid snap size">
+            <option value="0.25">0.25 m</option>
+            <option value="0.5" selected>0.50 m</option>
+            <option value="1">1.00 m</option>
+          </select>
+        </div>
+
+        <div class="cad-topbar-group">
+          <button type="button" class="btn btn-outline btn-xs" id="cad-undo" title="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-rotate" title="Rotate selected or next opening (R)">Rotate 90°</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-delete" title="Delete selected (Del)">Delete</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-sheet-toggle" title="Toggle Blueprint / Paper theme">Paper / Blueprint</button>
+          <button type="button" class="btn btn-ghost btn-xs text-danger" id="cad-clear">Clear</button>
+        </div>
+
+        <div class="cad-topbar-group">
+          <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="cad-import-json" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-export-json">Save JSON</button>
+          <button type="button" class="btn btn-secondary btn-xs" id="cad-export-png">Export PNG</button>
+          <button type="button" class="btn btn-primary btn-xs" id="cad-send-boq">Estimate Cost &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Main 3-Pane CAD Workspace -->
+      <div class="cad-workspace">
+        <!-- Left Drawing Tool Rail -->
+        <aside class="cad-toolrail" aria-label="CAD Drawing Tools">
+          <button type="button" class="cad-tool-btn is-active" data-cad-tool="select" title="Select & Move (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 7 18 3-7 7-3Z"/></svg>
+            <span>Select</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="pan" title="Pan Canvas (Hold Space)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9-3 3 3 3"/><path d="M9 5 3-3 3 3"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20M12 2v20"/></svg>
+            <span>Pan</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="room" title="Draw Room Zone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
+            <span>Room</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="wall" title="Draw Wall">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="4" y1="20" x2="20" y2="4"/></svg>
+            <span>Wall</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="door" title="Place Door Swing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 20V6a12 12 0 0 1 12 12"/></svg>
+            <span>Door</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="window" title="Place Window">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <span>Window</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="column" title="Place Structural Column">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><path d="m6 6 12 12M18 6 6 18"/></svg>
+            <span>Column</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="stairs" title="Draw Staircase">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4v-4h4v-4h4V8h4V4"/></svg>
+            <span>Stairs</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="dimension" title="Dimension Line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 8v8M20 8v8"/></svg>
+            <span>Dim</span>
+          </button>
+          <button type="button" class="cad-tool-btn" data-cad-tool="furniture" title="Place Furniture Block">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"/><path d="M2 13h20v5H2zM5 18v2M19 18v2"/></svg>
+            <span>Block</span>
+          </button>
+        </aside>
+
+        <!-- Central Zoomable Canvas Stage -->
+        <div class="cad-stage" id="cad-stage">
+          <canvas id="cad-canvas" aria-label="Interactive 2D floor plan blueprint canvas"></canvas>
+
+          <div class="cad-hud">
+            <span class="cad-hud-chip" id="cad-hud-tool">TOOL: SELECT</span>
+            <span class="cad-hud-chip" id="cad-hud-coords">X: 0.00m  Y: 0.00m</span>
+          </div>
+
+          <div class="cad-zoom-controls">
+            <button type="button" id="cad-zoom-out" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="cad-zoom-label" title="Current zoom">100%</button>
+            <button type="button" id="cad-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="cad-zoom-fit" title="Fit drawing to view">Fit</button>
+          </div>
+        </div>
+
+        <!-- Right Properties & Layers Inspector -->
+        <aside class="cad-inspector" aria-label="CAD Properties and Layers">
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Live Quantities</span></div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Total Floor Area</span>
+              <strong class="mono text-brand" id="cad-stat-area">0.0 m²</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Total Wall Length</span>
+              <strong class="mono" id="cad-stat-walls">0.0 m</strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Rooms / Openings</span>
+              <strong class="mono"><span id="cad-stat-rooms">0</span>R • <span id="cad-stat-openings">0D / 0W</span></strong>
+            </div>
+            <div class="calc-breakdown-row text-xs">
+              <span class="text-muted">Est. Rough Build</span>
+              <strong class="mono text-success" id="cad-stat-cost">$0</strong>
+            </div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Furniture Block</span></div>
+            <select id="cad-furniture-kind" class="form-select" style="font-size:12px;">
+              <option value="sofa">Sofa 3-Seater (2.2×0.95m)</option>
+              <option value="bed">Queen Bed (1.8×2.0m)</option>
+              <option value="table">Dining Table (2.0×1.0m)</option>
+              <option value="island">Kitchen Island (2.2×0.85m)</option>
+              <option value="desk">Work Desk (1.6×0.8m)</option>
+              <option value="bath">Bath / Sanitary (1.6×0.8m)</option>
+            </select>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Selected Element</span></div>
+            <div id="cad-properties-panel"></div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Layers</span></div>
+            <div id="cad-layers-list"></div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Shortcuts</span></div>
+            <div class="flex flex-col gap-1 text-xs text-muted mono">
+              <span>Scroll Wheel: Zoom</span>
+              <span>Space + Drag: Pan</span>
+              <span>R: Rotate 90°</span>
+              <span>Del: Remove Element</span>
+              <span>Ctrl + Z: Undo</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <div class="cad-statusbar">
+        <span>SCALE: <strong>1m = 40px</strong> • METRIC (m / m²)</span>
+        <span>AUTOSAVE: <strong>ACTIVE (LOCAL)</strong></span>
+        <span>TIP: Click <strong>Estimate Cost &rarr;</strong> to send your exact floor area to the BOQ Calculator</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/studio.js"></script>
+</body>
+</html>

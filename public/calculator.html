@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOQ &amp; Construction Cost Estimator — ApexStruct Studio</title>
+  <meta name="description" content="Calculate concrete volume, cement bags, rebar tonnage, masonry blocks, roofing, glazing, MEP, solar upgrades, and a full printable Bill of Quantities." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container-wide page-hero-inner">
+        <div class="breadcrumbs">
+          <a href="index.html">Home</a> <span>/</span> <span>BOQ Estimator</span>
+        </div>
+        <span class="eyebrow">Quantity Surveying Engine</span>
+        <h1 class="mt-2">Construction Cost &amp; Bill of Quantities (BOQ) Estimator</h1>
+        <p>Model realistic structural quantities, material specifications, soil allowances, and renewable upgrades in real time. Switch currencies globally from the top bar, export CSV spreadsheets, or print a clean proposal.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container-wide">
+        <div class="calc-layout">
+          <!-- Left Configuration & Output Tabs -->
+          <div class="flex flex-col gap-6" data-tab-scope>
+            <!-- Project Configuration Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>1. Project Parameters &amp; Specifications</h3>
+                  <p class="text-xs text-muted mt-1">Adjust geometry, ground conditions, and structural grades below.</p>
+                </div>
+                <span class="badge badge-brand">Live Engine</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="form-group span-2">
+                    <label class="form-label" for="calc-project-name">Project / Estimate Title</label>
+                    <input type="text" id="calc-project-name" class="form-control" value="Concept Design Feasibility" data-calc-input />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-building-type">Building Typology</label>
+                    <select id="calc-building-type" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-finish-tier">Finish Specification Tier</label>
+                    <select id="calc-finish-tier" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group span-2">
+                    <label class="form-label" for="calc-area">
+                      <span>Total Gross Built Area (m²)</span>
+                      <span class="hint-inline">Includes all floors</span>
+                    </label>
+                    <div class="grid grid-2 gap-4 items-center">
+                      <div class="input-group">
+                        <input type="number" id="calc-area" class="form-control" min="20" max="50000" value="280" data-calc-input />
+                        <span class="input-addon">m²</span>
+                      </div>
+                      <input type="range" id="calc-area-range" class="form-range" min="40" max="5000" step="10" value="280" aria-label="Built area slider" />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-floors">Number of Floors</label>
+                    <input type="number" id="calc-floors" class="form-control" min="1" max="40" value="2" data-calc-input />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-region">Site Region / Cost Index</label>
+                    <select id="calc-region" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-soil">Soil / Foundation Condition</label>
+                    <select id="calc-soil" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-concrete-mix">Structural Concrete Mix</label>
+                    <select id="calc-concrete-mix" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-masonry-type">Walling / Masonry Unit</label>
+                    <select id="calc-masonry-type" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-roof-system">Roofing Assembly</label>
+                    <select id="calc-roof-system" class="form-select" data-calc-input></select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-waste">Material Waste Factor (%)</label>
+                    <input type="number" id="calc-waste" class="form-control" min="0" max="25" value="7" data-calc-input />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-contingency">Contingency Reserve (%)</label>
+                    <input type="number" id="calc-contingency" class="form-control" min="0" max="30" value="10" data-calc-input />
+                  </div>
+                </div>
+
+                <hr style="margin:1.5rem 0;" />
+                <h5 class="mb-4">Optional Sustainability, Smart &amp; Mobility Upgrades</h5>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="calc-solar-kwp">Hybrid Solar PV Array (kWp)</label>
+                    <input type="number" id="calc-solar-kwp" class="form-control" min="0" max="500" value="6" data-calc-input />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-cistern-kl">Rainwater Cistern (× 1,000 Liters)</label>
+                    <input type="number" id="calc-cistern-kl" class="form-control" min="0" max="500" value="20" data-calc-input />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="calc-elevator-stops">Elevator Stops (0 = none)</label>
+                    <input type="number" id="calc-elevator-stops" class="form-control" min="0" max="40" value="0" data-calc-input />
+                  </div>
+
+                  <div class="form-group justify-end">
+                    <label class="switch">
+                      <input type="checkbox" id="calc-smart-home" data-calc-input />
+                      <span class="switch-track"></span>
+                      <span class="text-sm fw-medium">Include Smart Lighting / BMS Pack</span>
+                    </label>
+                    <label class="switch mt-2">
+                      <input type="checkbox" id="calc-include-fees" checked data-calc-input />
+                      <span class="switch-track"></span>
+                      <span class="text-sm fw-medium">Include Design &amp; Eng. Fees (8.5%)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output Tabs -->
+            <div class="card">
+              <div class="card-body">
+                <div class="tabs" data-tabs>
+                  <button type="button" class="tab-btn is-active" data-tab-target="tab-boq-lines">Line-Item BOQ</button>
+                  <button type="button" class="tab-btn" data-tab-target="tab-material-qty">Material Take-Off</button>
+                  <button type="button" class="tab-btn" data-tab-target="tab-rate-catalog">Rate Catalog</button>
+                  <button type="button" class="tab-btn" data-tab-target="tab-saved-snapshots">Saved Snapshots</button>
+                </div>
+
+                <!-- Tab 1: Full BOQ Table -->
+                <div class="tab-panel is-active" id="tab-boq-lines">
+                  <div class="table-wrap">
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Section</th>
+                          <th>Work Description</th>
+                          <th class="num">Qty</th>
+                          <th>Unit</th>
+                          <th class="num">Unit Rate</th>
+                          <th class="num">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody id="boq-table-body"></tbody>
+                      <tfoot id="boq-table-foot"></tfoot>
+                    </table>
+                  </div>
+                  <div class="alert alert-info mt-4">
+                    <div>
+                      <strong>Quantity Surveying Note:</strong> Figures represent preliminary feasibility benchmarks (±10%–15% tolerance). Final tender BOQs are locked after geotechnical borehole logs and full structural BIM drawings are issued.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab 2: Key Material Take-Off Quantities -->
+                <div class="tab-panel" id="tab-material-qty">
+                  <div class="grid grid-4 gap-4">
+                    <div class="kpi-card"><div class="kpi-label">Structural Concrete</div><div class="kpi-value text-xl" id="qty-concrete">0 m³</div><div class="kpi-meta">Incl. waste factor</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Portland Cement</div><div class="kpi-value text-xl" id="qty-cement">0 bags</div><div class="kpi-meta">50kg bags (42.5N)</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Deformed Rebar</div><div class="kpi-value text-xl" id="qty-rebar">0 tons</div><div class="kpi-meta">High-yield Y8–Y25</div></div>
+                    <div class="kpi-card"><div class="kpi-label">River Sand</div><div class="kpi-value text-xl" id="qty-sand">0 tons</div><div class="kpi-meta">Concrete &amp; mortar</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Crushed Ballast</div><div class="kpi-value text-xl" id="qty-ballast">0 tons</div><div class="kpi-meta">14/20mm graded</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Walling Units</div><div class="kpi-value text-xl" id="qty-blocks">0 units</div><div class="kpi-meta">Stone / block / brick</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Roof Cover Area</div><div class="kpi-value text-xl" id="qty-roof">0 m²</div><div class="kpi-meta">Incl. pitch/overlap</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Glazing &amp; Frames</div><div class="kpi-value text-xl" id="qty-glazing">0 m²</div><div class="kpi-meta">Windows &amp; doors</div></div>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Reference Material Rate Catalog -->
+                <div class="tab-panel" id="tab-rate-catalog">
+                  <div class="search-box mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" id="catalog-search" class="form-control" placeholder="Filter materials by name, code, or category..." />
+                  </div>
+                  <div class="table-wrap">
+                    <table class="table table-compact">
+                      <thead>
+                        <tr>
+                          <th>Code</th>
+                          <th>Material</th>
+                          <th>Category</th>
+                          <th>Specification</th>
+                          <th>Unit</th>
+                          <th class="num">Base Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody id="material-catalog-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Tab 4: Saved Estimates -->
+                <div class="tab-panel" id="tab-saved-snapshots">
+                  <div class="table-wrap">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th>Reference</th>
+                          <th>Project Name</th>
+                          <th>Spec</th>
+                          <th class="num">Area</th>
+                          <th class="num">Total Budget</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody id="saved-estimates-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Summary Sidebar -->
+          <aside class="calc-summary-sticky" aria-label="Estimate summary">
+            <div class="calc-total-banner">
+              <div class="label">Estimated Total Turnkey Cost</div>
+              <div class="amount" id="boq-grand-total">$0</div>
+              <div class="flex justify-between text-xs mono" style="color:#bae6fd;border-top:1px solid rgba(56,189,248,0.25);padding-top:10px;margin-top:10px;">
+                <span id="boq-rate-sqm">$0 / m²</span>
+                <span id="boq-duration">0 months</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h4>Cost Allocation Breakdown</h4></div>
+              <div class="card-body">
+                <div class="chart-canvas-wrap">
+                  <canvas id="boq-donut-canvas" aria-label="BOQ cost breakdown donut chart"></canvas>
+                </div>
+                <div id="boq-chart-legend" class="mt-4"></div>
+
+                <hr style="margin:1rem 0;" />
+                <div class="calc-breakdown-row"><span class="text-muted">Direct Subtotal</span><strong class="mono" id="boq-subtotal">$0</strong></div>
+                <div class="calc-breakdown-row"><span class="text-muted" id="boq-contingency-lbl">Contingency (10%)</span><strong class="mono" id="boq-contingency-val">$0</strong></div>
+                <div class="calc-breakdown-row"><span class="text-muted">Professional Fees</span><strong class="mono" id="boq-fees-val">$0</strong></div>
+              </div>
+            </div>
+
+            <div class="card no-print">
+              <div class="card-body flex flex-col gap-2">
+                <button type="button" class="btn btn-primary btn-block" id="calc-send-rfq">Send Estimate to RFQ Wizard &rarr;</button>
+                <button type="button" class="btn btn-secondary btn-block" id="calc-save-btn">Save Estimate Snapshot</button>
+                <div class="grid grid-2 gap-2">
+                  <button type="button" class="btn btn-outline btn-sm" id="calc-export-csv">Export CSV</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="calc-print">Print BOQ</button>
+                </div>
+                <a href="studio.html" class="btn btn-ghost btn-sm btn-block mt-1">Need a Floor Plan? Open CAD Studio</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/calculator.js"></script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console &amp; CRM — ApexStruct Studio</title>
+  <meta name="description" content="Internal studio administration console for managing RFQ leads, publishing portfolio projects, auditing BOQ snapshots, and exporting backups." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <!-- Admin Login Gate -->
+    <section class="section" id="admin-login-gate">
+      <div class="container">
+        <div class="card card-elevated login-gate">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-danger mb-2">Restricted Studio Access</span>
+              <h3>Admin Console &amp; CMS</h3>
+              <p class="text-xs text-muted mt-1">Manage inquiries, projects, BOQ logs, and database backups.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="admin-login-form" class="flex flex-col gap-4">
+              <div class="form-group">
+                <label class="form-label" for="admin-email">Admin Email</label>
+                <input type="email" id="admin-email" class="form-control" placeholder="admin@apexstruct.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admin-password">Admin Password</label>
+                <input type="password" id="admin-password" class="form-control" placeholder="Enter password" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Console</button>
+            </form>
+
+            <div class="alert alert-warning mt-5">
+              <div class="w-full">
+                <strong class="text-xs uppercase mono">Default Admin Credentials</strong>
+                <p class="text-xs mono mt-1">Email: admin@apexstruct.com<br/>Pass: ApexAdmin!2026</p>
+                <button type="button" class="btn btn-outline btn-xs mt-3" id="admin-demo-fill">Auto-Fill Admin Login</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Admin Shell -->
+    <section class="app-shell hidden" id="admin-app-shell">
+      <aside class="app-sidebar">
+        <div>
+          <span class="badge badge-brand mb-2">Administrator</span>
+          <h4>ApexStruct Desk</h4>
+          <p class="text-xs mono text-muted mt-1">CRM • CMS • Analytics</p>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <div class="sidebar-label">Management</div>
+          <button type="button" class="sidebar-btn is-active" data-admin-panel="admin-panel-overview">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              Analytics Overview
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-admin-panel="admin-panel-inquiries">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              RFQ Pipeline
+            </span>
+            <span class="badge badge-brand" id="admin-badge-new">0</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-admin-panel="admin-panel-projects">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+              Portfolio CMS
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-admin-panel="admin-panel-estimates">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/></svg>
+              BOQ Snapshots
+            </span>
+          </button>
+          <button type="button" class="sidebar-btn" data-admin-panel="admin-panel-backups">
+            <span class="sidebar-btn-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export &amp; Backups
+            </span>
+          </button>
+        </nav>
+
+        <div style="margin-top:auto;">
+          <button type="button" class="btn btn-outline btn-sm btn-block" id="admin-logout-btn">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <!-- Panel 1: Analytics Overview -->
+        <div class="app-panel is-active" id="admin-panel-overview">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="eyebrow">Executive Summary</span>
+              <h2 class="mt-1">Studio Operations &amp; Pipeline Analytics</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="admin-export-json">Export JSON Backup</button>
+          </div>
+
+          <div class="grid grid-5 gap-4 mb-8">
+            <div class="kpi-card">
+              <div class="kpi-label">Portfolio Projects</div>
+              <div class="kpi-value" id="admin-kpi-projects">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Inquiries</div>
+              <div class="kpi-value" id="admin-kpi-inquiries">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">New Leads</div>
+              <div class="kpi-value text-brand" id="admin-kpi-new-leads">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pipeline Value</div>
+              <div class="kpi-value text-success" id="admin-kpi-pipeline">$0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Saved BOQs</div>
+              <div class="kpi-value" id="admin-kpi-estimates">0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2 gap-6">
+            <div class="card">
+              <div class="card-header"><h4>Projects by Building Sector</h4></div>
+              <div class="card-body">
+                <div class="chart-canvas-wrap">
+                  <canvas id="admin-sector-chart" aria-label="Projects by sector bar chart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h4>6-Month Inquiry Velocity</h4></div>
+              <div class="card-body">
+                <div class="chart-canvas-wrap">
+                  <canvas id="admin-leads-chart" aria-label="6-month inquiry velocity line chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Inquiries CRM Pipeline -->
+        <div class="app-panel" id="admin-panel-inquiries">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="eyebrow">CRM Desk</span>
+              <h2 class="mt-1">RFQ &amp; Consultation Lead Pipeline</h2>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="admin-export-leads-csv">Export Leads CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Ref</th>
+                  <th>Client</th>
+                  <th>Service / Site</th>
+                  <th class="num">Est. Budget</th>
+                  <th>Stage</th>
+                  <th>Received</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inquiries-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 3: Portfolio CMS -->
+        <div class="app-panel" id="admin-panel-projects">
+          <div class="mb-6">
+            <span class="eyebrow">Portfolio CMS</span>
+            <h2 class="mt-1">Publish &amp; Manage Portfolio Projects</h2>
+          </div>
+
+          <div class="card mb-8">
+            <div class="card-header"><h4>Add New Portfolio Commission</h4></div>
+            <div class="card-body">
+              <form id="admin-add-project-form" class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-title">Project Title <span class="req">*</span></label>
+                  <input type="text" id="new-prj-title" class="form-control" placeholder="e.g., Summit Ridge Residences" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-category">Sector</label>
+                  <select id="new-prj-category" class="form-select">
+                    <option value="residential">Residential</option>
+                    <option value="commercial" selected>Commercial</option>
+                    <option value="mixed-use">Mixed-Use</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="hospitality">Hospitality</option>
+                    <option value="civic">Civic &amp; Health</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-location">Location <span class="req">*</span></label>
+                  <input type="text" id="new-prj-location" class="form-control" placeholder="Westlands, Nairobi" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-client">Client Name</label>
+                  <input type="text" id="new-prj-client" class="form-control" placeholder="Summit Group Ltd" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-area">Built Area (m²)</label>
+                  <input type="number" id="new-prj-area" class="form-control" value="2400" min="20" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-floors">Floors</label>
+                  <input type="number" id="new-prj-floors" class="form-control" value="5" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-duration">Duration (Months)</label>
+                  <input type="number" id="new-prj-duration" class="form-control" value="16" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-cost">Budget (USD)</label>
+                  <input type="number" id="new-prj-cost" class="form-control" value="2800000" min="10000" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-status">Status</label>
+                  <select id="new-prj-status" class="form-select">
+                    <option value="Design Development">Design Development</option>
+                    <option value="In Construction" selected>In Construction</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-prj-sust">Sustainability Badge</label>
+                  <input type="text" id="new-prj-sust" class="form-control" value="EDGE Certified" />
+                </div>
+                <div class="form-group span-2">
+                  <label class="form-label" for="new-prj-struct">Structural System</label>
+                  <input type="text" id="new-prj-struct" class="form-control" placeholder="Post-Tensioned RC Frame & Shear Core" />
+                </div>
+                <div class="form-group span-2">
+                  <label class="form-label" for="new-prj-summary">Executive Summary</label>
+                  <textarea id="new-prj-summary" class="form-textarea" placeholder="Brief architectural and structural overview..."></textarea>
+                </div>
+                <div class="span-2">
+                  <button type="submit" class="btn btn-primary btn-lg">Publish Project to Portfolio</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Project / Location</th>
+                  <th>Sector</th>
+                  <th class="num">Area</th>
+                  <th class="num">Budget</th>
+                  <th>Status</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-projects-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 4: Saved BOQ Estimates -->
+        <div class="app-panel" id="admin-panel-estimates">
+          <div class="mb-6">
+            <span class="eyebrow">Cost History</span>
+            <h2 class="mt-1">Saved BOQ Estimator Snapshots</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Ref</th>
+                  <th>Estimate Name</th>
+                  <th>Typology &amp; Finish</th>
+                  <th class="num">Area</th>
+                  <th class="num">Total Budget</th>
+                </tr>
+              </thead>
+              <tbody id="admin-estimates-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 5: Export & Backups -->
+        <div class="app-panel" id="admin-panel-backups">
+          <div class="mb-6">
+            <span class="eyebrow">Data Continuity</span>
+            <h2 class="mt-1">Database Snapshots &amp; Exports</h2>
+          </div>
+          <div class="grid grid-2 gap-6">
+            <div class="card">
+              <div class="card-body">
+                <h4>Full Studio JSON Backup</h4>
+                <p class="text-sm mt-2">Download a complete snapshot of all portfolio projects, RFQ inquiries, saved BOQ estimates, and summary metrics.</p>
+                <button type="button" class="btn btn-primary mt-5" onclick="document.getElementById('admin-export-json')?.click()">Download JSON Backup</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <h4>Leads CRM Spreadsheet (CSV)</h4>
+                <p class="text-sm mt-2">Export the full client RFQ pipeline in Excel-compatible CSV format for weekly partner review meetings.</p>
+                <button type="button" class="btn btn-secondary mt-5" onclick="document.getElementById('admin-export-leads-csv')?.click()">Download Leads CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request a Quote &amp; Book Consultation — ApexStruct Studio</title>
+  <meta name="description" content="Launch our 4-step RFQ wizard to attach site surveys or CAD blueprints, specify your project scope, and schedule a consultation with ApexStruct engineers." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container-wide page-hero-inner">
+        <div class="breadcrumbs">
+          <a href="index.html">Home</a> <span>/</span> <span>Contact &amp; RFQ</span>
+        </div>
+        <span class="eyebrow">Start a Commission</span>
+        <h1 class="mt-2">Request a Quote or Book an Engineering Review</h1>
+        <p>Complete our quick 4-step intake wizard. Our Lead Architect and Chief Quantity Surveyor respond to every qualified inquiry within one business day.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container-wide">
+        <div class="contact-layout">
+          <!-- Left: Multi-Step RFQ Wizard -->
+          <div>
+            <div class="card card-elevated" id="rfq-wizard-card">
+              <div class="card-body p-8">
+                <!-- Stepper -->
+                <div class="stepper" role="list" aria-label="RFQ wizard steps">
+                  <div class="step is-active" data-wizard-step="1">
+                    <span class="step-circle">1</span>
+                    <span class="step-label">Project Scope</span>
+                  </div>
+                  <div class="step" data-wizard-step="2">
+                    <span class="step-circle">2</span>
+                    <span class="step-label">Site &amp; Budget</span>
+                  </div>
+                  <div class="step" data-wizard-step="3">
+                    <span class="step-circle">3</span>
+                    <span class="step-label">Drawings &amp; Notes</span>
+                  </div>
+                  <div class="step" data-wizard-step="4">
+                    <span class="step-circle">4</span>
+                    <span class="step-label">Contact &amp; Confirm</span>
+                  </div>
+                </div>
+
+                <form id="rfq-wizard-form" novalidate>
+                  <!-- Step 1 -->
+                  <div data-wizard-panel="1">
+                    <h3 class="mb-2">What are you planning to build?</h3>
+                    <p class="text-sm text-muted mb-6">Tell us the primary discipline and building typology.</p>
+                    <div class="form-grid">
+                      <div class="form-group span-2">
+                        <label class="form-label" for="rfq-service">Primary Service Needed <span class="req">*</span></label>
+                        <select id="rfq-service" class="form-select" required>
+                          <option value="Full Architecture + Structural + BOQ">Full Architecture + Structural + BOQ</option>
+                          <option value="Turnkey Design-Build Construction">Turnkey Design-Build Construction</option>
+                          <option value="Architectural Design & Masterplanning">Architectural Design &amp; Masterplanning</option>
+                          <option value="Structural & Civil Engineering">Structural &amp; Civil Engineering</option>
+                          <option value="MEP & Smart Building Systems">MEP &amp; Smart Building Systems</option>
+                          <option value="Quantity Surveying & BOQ Cost Control">Quantity Surveying &amp; BOQ Cost Control</option>
+                          <option value="Interior Architecture & Fit-Out">Interior Architecture &amp; Fit-Out</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-project-type">Building Category <span class="req">*</span></label>
+                        <select id="rfq-project-type" class="form-select" required>
+                          <option value="residential">Residential Villa / Home</option>
+                          <option value="apartments">Multi-Unit Apartments</option>
+                          <option value="commercial">Commercial Office / Retail</option>
+                          <option value="mixed-use">Mixed-Use Development</option>
+                          <option value="industrial">Industrial / Warehouse</option>
+                          <option value="hospitality">Hospitality / Eco-Resort</option>
+                          <option value="civic">Healthcare / Civic</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-floors">Estimated Storeys / Floors</label>
+                        <input type="number" id="rfq-floors" class="form-control" min="1" max="50" value="2" />
+                      </div>
+                      <div class="form-group span-2">
+                        <label class="form-label" for="rfq-area">Approximate Built Floor Area (m²)</label>
+                        <div class="input-group">
+                          <input type="number" id="rfq-area" class="form-control" min="20" placeholder="e.g., 380" />
+                          <span class="input-addon">m²</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 2 -->
+                  <div class="hidden" data-wizard-panel="2">
+                    <h3 class="mb-2">Site location, land readiness &amp; budget</h3>
+                    <p class="text-sm text-muted mb-6">Helps us match regional cost indices and statutory permit rules.</p>
+                    <div class="form-grid">
+                      <div class="form-group span-2">
+                        <label class="form-label" for="rfq-location">Project Site Location / City <span class="req">*</span></label>
+                        <input type="text" id="rfq-location" class="form-control" placeholder="e.g., Karen, Nairobi or Nyali, Mombasa" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-budget">Target Budget (USD Equivalent)</label>
+                        <input type="number" id="rfq-budget" class="form-control" min="10000" step="1000" placeholder="e.g., 450000" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-timeline">Desired Start Window</label>
+                        <select id="rfq-timeline" class="form-select">
+                          <option value="Immediate (within 30 days)">Immediate (within 30 days)</option>
+                          <option value="1 – 3 months" selected>1 – 3 months</option>
+                          <option value="3 – 6 months">3 – 6 months</option>
+                          <option value="6+ months / Planning">6+ months / Planning</option>
+                        </select>
+                      </div>
+                      <div class="form-group span-2">
+                        <label class="form-label" for="rfq-land-status">Site Ownership &amp; Survey Status</label>
+                        <select id="rfq-land-status" class="form-select">
+                          <option value="Plot owned with title & survey">Plot owned with title &amp; survey</option>
+                          <option value="Plot owned, survey pending">Plot owned, survey pending</option>
+                          <option value="Acquiring plot / feasibility check">Acquiring plot / feasibility check</option>
+                          <option value="Renovation / extension of existing structure">Renovation / extension of existing structure</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 3 -->
+                  <div class="hidden" data-wizard-panel="3">
+                    <h3 class="mb-2">Attach blueprints, surveys or reference sketches</h3>
+                    <p class="text-sm text-muted mb-6">Optional — drop PDFs, images, or JSON exports from our 2D CAD Studio.</p>
+                    <div class="dropzone" id="rfq-dropzone">
+                      <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      </div>
+                      <strong>Click or drag files here</strong>
+                      <p class="text-xs text-muted mt-1">PDF, PNG, JPG, DWG, or ApexStruct JSON (up to 6 files)</p>
+                      <input type="file" id="rfq-file-input" multiple hidden />
+                    </div>
+                    <div class="file-list" id="rfq-file-list"></div>
+
+                    <div class="form-group mt-6">
+                      <label class="form-label" for="rfq-notes">Design Brief &amp; Special Requirements</label>
+                      <textarea id="rfq-notes" class="form-textarea" placeholder="Rooms needed, sustainability goals, solar backup, parking bays, architectural style..."></textarea>
+                    </div>
+                  </div>
+
+                  <!-- Step 4 -->
+                  <div class="hidden" data-wizard-panel="4">
+                    <h3 class="mb-2">Schedule your consultation &amp; confirm</h3>
+                    <p class="text-sm text-muted mb-6">Review your brief summary below and share where we should send your proposal.</p>
+
+                    <div class="alert alert-info mb-6" id="rfq-summary-box"></div>
+
+                    <div class="form-grid">
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-name">Full Name <span class="req">*</span></label>
+                        <input type="text" id="rfq-name" class="form-control" placeholder="Jane Doe" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-company">Company / Organization</label>
+                        <input type="text" id="rfq-company" class="form-control" placeholder="Optional" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-email">Email Address <span class="req">*</span></label>
+                        <input type="email" id="rfq-email" class="form-control" placeholder="you@company.com" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-phone">Phone / WhatsApp <span class="req">*</span></label>
+                        <input type="tel" id="rfq-phone" class="form-control" placeholder="+254 700 000 000" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-date">Preferred Consultation Date</label>
+                        <input type="date" id="rfq-date" class="form-control" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="rfq-mode">Meeting Format</label>
+                        <select id="rfq-mode" class="form-select">
+                          <option value="Video Call (Zoom / Meet)">Video Call (Zoom / Meet)</option>
+                          <option value="In-Studio Meeting (HQ)">In-Studio Meeting (HQ)</option>
+                          <option value="On-Site Walk-Through">On-Site Walk-Through</option>
+                          <option value="Phone Call">Phone Call</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Wizard Nav Buttons -->
+                  <div class="flex items-center justify-between gap-3 mt-8 pt-6" style="border-top:1px solid var(--border-subtle);padding-top:1.5rem;">
+                    <button type="button" class="btn btn-outline hidden" id="wizard-prev">&larr; Back</button>
+                    <div class="flex gap-3" style="margin-left:auto;">
+                      <button type="button" class="btn btn-primary btn-lg" id="wizard-next">Continue &rarr;</button>
+                      <button type="submit" class="btn btn-primary btn-lg hidden" id="wizard-submit">Submit Project RFQ</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Submission Confirmation State -->
+            <div class="card card-elevated hidden" id="rfq-success-card">
+              <div class="card-body p-8 text-center">
+                <div class="empty-state-icon" style="width:68px;height:68px;background:var(--status-success-bg);color:var(--status-success);border-color:var(--status-success-border);">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <span class="badge badge-success mb-3">Inquiry Confirmed</span>
+                <h2>We've Received Your Project Brief</h2>
+                <p class="text-sm text-muted mt-2">Your unique RFQ tracking reference:</p>
+                <div class="badge badge-brand mt-3" id="rfq-ref-code" style="font-size:1.1rem;padding:8px 18px;">RFQ-2026-000</div>
+                <p class="text-sm mt-5 mx-auto" style="max-width:480px;">An ApexStruct Lead Architect will review your scope and follow up within <strong>1 business day</strong> with next steps and a confirmed consultation slot.</p>
+                <div class="flex flex-wrap justify-center gap-3 mt-6">
+                  <a href="portfolio.html" class="btn btn-outline">Browse Portfolio</a>
+                  <a href="calculator.html" class="btn btn-primary">Run BOQ Estimate</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Direct Offices -->
+          <aside class="flex flex-col gap-4">
+            <div class="card card-blueprint">
+              <div class="card-body">
+                <span class="badge badge-brand mb-3">Direct Response SLA</span>
+                <h4>Speak With a Principal Engineer</h4>
+                <p class="text-xs mt-2">Every inquiry goes straight to our technical desk — no automated sales call centers.</p>
+                <div class="mt-4 flex flex-col gap-2 text-xs mono">
+                  <span>Email: studio@apexstruct.com</span>
+                  <span>Phone: +254 20 555 0194</span>
+                  <span>Response: &lt; 24 business hours</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-4" id="contact-offices-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module">
+    import { OFFICES_DATA } from "./js/data/services.js";
+    import { escapeHtml } from "./js/core/ui.js";
+
+    const listEl = document.getElementById("contact-offices-list");
+    if (listEl) {
+      listEl.innerHTML = OFFICES_DATA.map((o) => `
+        <div class="office-card">
+          <div class="flex items-center justify-between gap-2">
+            <h4>${escapeHtml(o.city)}</h4>
+            <span class="badge">${escapeHtml(o.badge)}</span>
+          </div>
+          <p class="text-xs text-muted mt-1">${escapeHtml(o.address)}</p>
+          <div class="office-meta">
+            <span>${escapeHtml(o.phone)}</span>
+            <span>${escapeHtml(o.email)}</span>
+            <span>${escapeHtml(o.hours)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/contact.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Portfolio — ApexStruct Studio</title>
+  <meta name="description" content="Explore 12 completed and in-construction residential, commercial, mixed-use, industrial, hospitality, and civic builds by ApexStruct Studio." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container-wide page-hero-inner">
+        <div class="breadcrumbs">
+          <a href="index.html">Home</a> <span>/</span> <span>Portfolio</span>
+        </div>
+        <span class="eyebrow">Built Archive</span>
+        <h1 class="mt-2">Architectural &amp; Structural Portfolio</h1>
+        <p>Filter by building sector, inspect structural case studies with cost-allocation splits, save favorites to your shortlist, and compare up to three commissions side by side.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container-wide">
+        <!-- Filter & Sort Toolbar -->
+        <div class="filter-toolbar">
+          <div class="filter-chips" id="portfolio-category-chips"></div>
+
+          <div class="filter-controls">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="portfolio-search" class="form-control" placeholder="Search title, location, code..." />
+            </div>
+
+            <select id="portfolio-sort" class="form-select" aria-label="Sort projects">
+              <option value="featured">Sort: Featured</option>
+              <option value="year-desc">Sort: Newest First</option>
+              <option value="cost-desc">Sort: Highest Budget</option>
+              <option value="area-desc">Sort: Largest Area</option>
+            </select>
+
+            <label class="check-label nowrap">
+              <input type="checkbox" id="portfolio-bookmarks-only" />
+              <span>Shortlist Only</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+          <p class="text-sm mono text-muted" id="portfolio-count">Loading portfolio...</p>
+          <a href="contact.html" class="btn btn-soft btn-sm">Commission a Similar Build &rarr;</a>
+        </div>
+
+        <!-- Project Cards Grid -->
+        <div class="grid grid-3" id="portfolio-grid"></div>
+      </div>
+    </section>
+
+    <!-- Portfolio Performance Summary Band -->
+    <section class="section section-alt">
+      <div class="container-wide">
+        <div class="grid grid-4">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Active &amp; Built</span></div>
+            <div class="kpi-value" data-count-to="240" data-count-suffix="+">240+</div>
+            <div class="kpi-meta">Across 6 building sectors</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Total Built Area</span></div>
+            <div class="kpi-value" data-count-to="420" data-count-suffix="K m²">420K m²</div>
+            <div class="kpi-meta">Engineered in BIM LOD 350+</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Green Certified</span></div>
+            <div class="kpi-value" data-count-to="74" data-count-suffix="%">74%</div>
+            <div class="kpi-meta">EDGE &amp; LEED compliant portfolio</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Repeat Clients</span></div>
+            <div class="kpi-value" data-count-to="81" data-count-suffix="%">81%</div>
+            <div class="kpi-meta">Developers &amp; institutional partners</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="section">
+      <div class="container-wide">
+        <div class="cta-banner">
+          <div>
+            <h2>Have a Plot or Brief Ready?</h2>
+            <p>Launch our live BOQ estimator to test feasibility numbers or sketch your concept directly inside the 2D Floor Plan Studio.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="calculator.html" class="btn btn-primary btn-lg">Open BOQ Estimator</a>
+            <a href="studio.html" class="btn btn-outline-light btn-lg">Open CAD Studio</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Side-by-Side Comparison Tray -->
+  <div class="compare-tray" id="compare-tray" role="region" aria-label="Project comparison tray">
+    <div class="text-xs mono uppercase" style="color:#fde68a;">Compare:</div>
+    <div class="compare-items" id="compare-items"></div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" class="btn btn-primary btn-sm" id="compare-open-btn">Compare Side by Side</button>
+      <button type="button" class="btn btn-outline-light btn-sm" id="compare-clear-btn">Clear</button>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="js/core/ui.js"></script>
+  <script type="module" src="js/modules/portfolio.js"></script>
+</body>
+</html>

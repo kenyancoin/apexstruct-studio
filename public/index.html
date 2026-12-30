@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexStruct Studio — Architecture, Structural Engineering &amp; Design-Build</title>
+  <meta name="description" content="Enterprise architecture, structural engineering, interactive 2D floor plan CAD studio, BOQ cost estimation, and turnkey construction delivery." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <!-- Hero Showcase -->
+    <section class="hero">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container-wide">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge">
+              <span class="live-dot"></span>
+              <span>BIM LOD 400 • EDGE &amp; LEED Certified Practice</span>
+            </div>
+            <h1>Engineering Structures Built to <span class="text-gradient">Outlast Generations</span></h1>
+            <p class="hero-lead">
+              From interactive 2D floor-plan concepts and granular Bills of Quantities to structural calculations, solar-smart MEP, and turnkey construction — ApexStruct unifies every discipline under one accountable studio.
+            </p>
+            <div class="hero-actions">
+              <a href="calculator.html" class="btn btn-primary btn-lg">Launch BOQ Estimator</a>
+              <a href="studio.html" class="btn btn-outline-light btn-lg">Open 2D CAD Studio</a>
+              <a href="portfolio.html" class="btn btn-ghost btn-lg" style="color:#e2e8f0;">View Portfolio &rarr;</a>
+            </div>
+            <div class="hero-metrics">
+              <div>
+                <div class="hero-metric-val" data-count-to="240" data-count-suffix="+">240+</div>
+                <div class="hero-metric-label">Delivered Structures</div>
+              </div>
+              <div>
+                <div class="hero-metric-val" data-count-to="18" data-count-suffix=" yrs">18 yrs</div>
+                <div class="hero-metric-label">Engineering Heritage</div>
+              </div>
+              <div>
+                <div class="hero-metric-val" data-count-to="98" data-count-suffix="%">98%</div>
+                <div class="hero-metric-label">On-Budget Accuracy</div>
+              </div>
+              <div>
+                <div class="hero-metric-val" data-count-to="420" data-count-suffix="K m²">420K m²</div>
+                <div class="hero-metric-label">Designed Floor Area</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architectural Blueprint Preview Frame -->
+          <div class="hero-visual">
+            <div class="blueprint-frame">
+              <div class="blueprint-frame-bar">
+                <span>SHEET A-101 // CONCEPT ELEVATION</span>
+                <span>SCALE 1:100 • REV D</span>
+              </div>
+              <svg viewBox="0 0 560 360" role="img" aria-label="Architectural isometric wireframe preview">
+                <defs>
+                  <linearGradient id="heroBgGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#071929"/>
+                    <stop offset="100%" stop-color="#040d17"/>
+                  </linearGradient>
+                  <pattern id="heroGridPat" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="0.6"/>
+                  </pattern>
+                </defs>
+                <rect width="560" height="360" fill="url(#heroBgGrad)"/>
+                <rect width="560" height="360" fill="url(#heroGridPat)"/>
+                <!-- Ground Axis -->
+                <line x1="24" y1="292" x2="536" y2="292" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="1.5"/>
+                <!-- Main Tower Massing -->
+                <rect x="176" y="66" width="166" height="226" fill="#0f324d" stroke="#7dd3fc" stroke-width="1.6"/>
+                <rect x="176" y="60" width="166" height="8" fill="#f59e0b"/>
+                <!-- Side Wing -->
+                <rect x="342" y="142" width="128" height="150" fill="#133a57" fill-opacity="0.82" stroke="#7dd3fc" stroke-width="1.3"/>
+                <rect x="342" y="136" width="128" height="6" fill="#38bdf8"/>
+                <!-- Cantilever Podium -->
+                <rect x="92" y="198" width="174" height="44" fill="#174667" stroke="#f59e0b" stroke-width="1.5"/>
+                <rect x="132" y="242" width="44" height="50" fill="#0b2439" stroke="#7dd3fc" stroke-width="1.2"/>
+                <!-- Curtain Wall Grid -->
+                <g stroke="#7dd3fc" stroke-opacity="0.38" stroke-width="0.9">
+                  <line x1="176" y1="98" x2="342" y2="98"/>
+                  <line x1="176" y1="130" x2="342" y2="130"/>
+                  <line x1="176" y1="162" x2="342" y2="162"/>
+                  <line x1="176" y1="194" x2="342" y2="194"/>
+                  <line x1="176" y1="226" x2="342" y2="226"/>
+                  <line x1="176" y1="258" x2="342" y2="258"/>
+                  <line x1="204" y1="66" x2="204" y2="292"/>
+                  <line x1="232" y1="66" x2="232" y2="292"/>
+                  <line x1="260" y1="66" x2="260" y2="292"/>
+                  <line x1="288" y1="66" x2="288" y2="292"/>
+                  <line x1="316" y1="66" x2="316" y2="292"/>
+                </g>
+                <!-- Dimension Callouts -->
+                <line x1="68" y1="66" x2="68" y2="292" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.1"/>
+                <text x="58" y="182" fill="#fbbf24" font-family="monospace" font-size="10" transform="rotate(-90 58 182)">+28.4m APEX</text>
+                <line x1="92" y1="314" x2="470" y2="314" stroke="#7dd3fc" stroke-width="1"/>
+                <text x="281" y="330" text-anchor="middle" fill="#bae6fd" font-family="monospace" font-size="10">36.50m SITE FRONTAGE</text>
+                <!-- Sun Path Arc -->
+                <path d="M 412 108 A 58 58 0 0 1 516 96" fill="none" stroke="#f59e0b" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+                <circle cx="486" cy="70" r="6" fill="#f59e0b"/>
+              </svg>
+            </div>
+            <div class="blueprint-float-card">
+              <div class="icon-box">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <div>
+                <div class="text-xs mono text-muted uppercase">Live Cost Control</div>
+                <strong class="text-base">±4.2% Variance Rate</strong>
+                <div class="text-xs text-muted">Across 42 active builds</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <div class="trust-strip">
+      <div class="container-wide trust-logos">
+        <span class="trust-logo">Meridian Holdings</span>
+        <span class="trust-logo">Kestrel Developments</span>
+        <span class="trust-logo">Vanguard Freight</span>
+        <span class="trust-logo">Horizon Health Trust</span>
+        <span class="trust-logo">NordicFrame Systems</span>
+        <span class="trust-logo">Savanna Hospitality</span>
+      </div>
+    </div>
+
+    <!-- Quick Interactive Cost Estimator Band -->
+    <section class="quick-calc-band">
+      <div class="container-wide">
+        <div class="quick-calc-card">
+          <div class="form-group">
+            <label class="form-label text-xs" for="qc-type">Building Type</label>
+            <select id="qc-type" class="form-select">
+              <option value="residential">Residential Villa / Home</option>
+              <option value="apartments">Multi-Unit Apartments</option>
+              <option value="commercial">Commercial Office Block</option>
+              <option value="industrial">Industrial Warehouse</option>
+              <option value="hospitality">Hotel / Eco-Resort</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label text-xs" for="qc-tier">Finish Specification</label>
+            <select id="qc-tier" class="form-select">
+              <option value="economy">Essential / Economy</option>
+              <option value="standard" selected>Standard Contemporary</option>
+              <option value="premium">Executive / Premium</option>
+              <option value="luxury">Architectural Bespoke</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label text-xs" for="qc-area">Built Floor Area (m²)</label>
+            <input type="number" id="qc-area" class="form-control" min="40" max="50000" value="320" />
+          </div>
+          <div class="quick-calc-result">
+            <span>Estimated Turnkey Budget</span>
+            <strong id="qc-output">$218,240</strong>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" id="qc-expand-btn">Full BOQ &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Disciplines Section -->
+    <section class="section">
+      <div class="container-wide">
+        <div class="section-header-row">
+          <div>
+            <span class="eyebrow">Integrated Disciplines</span>
+            <h2>Every Specialist Working on One Shared BIM Model</h2>
+            <p class="lead">Eliminate costly clashes, change orders, and finger-pointing between separate consultants.</p>
+          </div>
+          <a href="services.html" class="btn btn-outline">Explore All 8 Disciplines</a>
+        </div>
+        <div class="grid grid-3" id="home-services-grid"></div>
+      </div>
+    </section>
+
+    <!-- Featured Projects Showcase -->
+    <section class="section section-alt bg-grid-pattern">
+      <div class="container-wide">
+        <div class="section-header-row">
+          <div>
+            <span class="eyebrow">Selected Commissions</span>
+            <h2>Flagship Architectural &amp; Structural Builds</h2>
+            <p class="lead">Explore completed residences, Grade-A offices, eco-resorts, and long-span logistics facilities.</p>
+          </div>
+          <a href="portfolio.html" class="btn btn-primary">Browse All 12 Projects</a>
+        </div>
+        <div class="grid grid-3" id="home-featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Tools Highlight (Blueprint Band) -->
+    <section class="section section-blueprint">
+      <div class="container-wide">
+        <div class="section-header centered">
+          <span class="eyebrow">Digital Design Platform</span>
+          <h2 style="color:#ffffff;">Plan, Sketch &amp; Budget Online Before Breaking Ground</h2>
+          <p style="color:#bae6fd;">Use our browser-native engineering tools built directly into this platform — no downloads or CAD licenses required.</p>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="card card-blueprint reveal">
+            <div class="card-body">
+              <div class="badge badge-brand mb-4">Browser CAD</div>
+              <h3>2D Floor Plan Studio</h3>
+              <p class="text-sm mt-3">Sketch rooms, structural walls, doors, windows, columns, staircases, and furniture with snap-to-grid precision. Auto-calculates floor area and exports PNG or JSON blueprints.</p>
+              <a href="studio.html" class="btn btn-primary mt-6">Launch CAD Studio</a>
+            </div>
+          </div>
+
+          <div class="card card-blueprint reveal reveal-delay-1">
+            <div class="card-body">
+              <div class="badge badge-info mb-4">Quantity Surveying</div>
+              <h3>Full BOQ Cost Estimator</h3>
+              <p class="text-sm mt-3">Instant concrete volume, cement bags, rebar tonnage, masonry blocks, roofing, glazing, MEP, and solar upgrades — complete with Donut breakdown chart and CSV export.</p>
+              <a href="calculator.html" class="btn btn-primary mt-6">Run BOQ Estimate</a>
+            </div>
+          </div>
+
+          <div class="card card-blueprint reveal reveal-delay-2">
+            <div class="card-body">
+              <div class="badge badge-success mb-4">Live Visibility</div>
+              <h3>Client Project Portal</h3>
+              <p class="text-sm mt-3">Track active site builds with interactive Gantt timelines, weekly engineering logs, QA/QC concrete cube reports, payment milestone invoices, and direct RFI messaging.</p>
+              <a href="portal.html" class="btn btn-primary mt-6">Open Demo Portal</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Phase Delivery Process -->
+    <section class="section">
+      <div class="container-wide">
+        <div class="section-header centered">
+          <span class="eyebrow">How We Deliver</span>
+          <h2>A Disciplined Four-Phase Design-Build Workflow</h2>
+          <p class="lead">Clear stage gates, verified drawings, and predictable milestone billing from day one.</p>
+        </div>
+        <div class="process-grid" id="home-process-grid"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section section-alt">
+      <div class="container-wide">
+        <div class="section-header centered">
+          <span class="eyebrow">Client Feedback</span>
+          <h2>Trusted by Developers, Institutions &amp; Homeowners</h2>
+        </div>
+        <div class="grid grid-2" id="home-testimonials-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section">
+      <div class="container-narrow">
+        <div class="section-header centered">
+          <span class="eyebrow">Common Questions</span>
+          <h2>Answers Before You Commission a Project</h2>
+        </div>
+        <div class="accordion" id="home-faq-accordion"></div>
+      </div>
+    </section>
+
+    <!-- Final Call to Action -->
+    <section class="section-sm pb-12" style="padding-bottom:5rem;">
+      <div class="container-wide">
+        <div class="cta-banner">
+          <div>
+            <span class="eyebrow" style="color:#fde68a;">Ready to Build?</span>
+            <h2 class="mt-2">Turn Your Site Brief Into a Permit-Ready Blueprint &amp; Locked Budget</h2>
+            <p>Book a complimentary 30-minute engineering review with our Lead Architect and Chief Quantity Surveyor.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="contact.html" class="btn btn-primary btn-xl">Start RFQ Wizard</a>
+            <a href="studio.html" class="btn btn-outline-light btn-xl">Sketch Floor Plan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module">
+    import { PROJECTS_DATA, buildProjectSvg } from "./js/data/projects.js";
+    import { SERVICES_DATA, PROCESS_PHASES, TESTIMONIALS_DATA, FAQ_DATA } from "./js/data/services.js";
+    import { BUILDING_TYPES, FINISH_TIERS } from "./js/data/materials.js";
+    import { escapeHtml, formatMoney, initAccordions } from "./js/core/ui.js";
+
+    // Render top 6 services
+    const servicesEl = document.getElementById("home-services-grid");
+    if (servicesEl) {
+      servicesEl.innerHTML = SERVICES_DATA.slice(0, 6).map((s) => `
+        <article class="card card-interactive reveal">
+          <div class="card-body">
+            <div class="flex items-center justify-between mb-4">
+              <span class="badge badge-brand">${escapeHtml(s.code)}</span>
+              <span class="text-xs mono text-muted">${escapeHtml(s.timeline)}</span>
+            </div>
+            <h4>${escapeHtml(s.title)}</h4>
+            <p class="text-sm mt-2">${escapeHtml(s.summary)}</p>
+          </div>
+          <div class="card-footer">
+            <span class="text-xs mono text-muted">From <strong class="text-brand">${formatMoney(s.ratePerSqmUSD)}/m²</strong></span>
+            <a href="services.html#${escapeHtml(s.id)}" class="btn btn-ghost btn-xs">Details &rarr;</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Render featured projects
+    function renderFeatured() {
+      const el = document.getElementById("home-featured-grid");
+      if (!el) return;
+      const featured = PROJECTS_DATA.filter((p) => p.featured).slice(0, 3);
+      el.innerHTML = featured.map((p) => `
+        <article class="card card-interactive">
+          <div class="card-media">
+            ${buildProjectSvg(p)}
+            <div class="card-media-overlay">
+              <span class="badge badge-success" style="align-self:flex-start;">${escapeHtml(p.status)}</span>
+              <span class="badge badge-dark" style="align-self:flex-end;">${escapeHtml(p.sustainability)}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="text-xs mono text-muted">${escapeHtml(p.code)} • ${escapeHtml(p.location)}</span>
+            <h4 class="mt-2">${escapeHtml(p.title)}</h4>
+            <p class="text-sm mt-2">${escapeHtml(p.summary.slice(0, 120))}…</p>
+            <div class="project-specs-mini">
+              <div class="spec-mini-item"><span>Area</span><strong>${p.areaSqm.toLocaleString()} m²</strong></div>
+              <div class="spec-mini-item"><span>Budget</span><strong>${formatMoney(p.costUSD, undefined, true)}</strong></div>
+              <div class="spec-mini-item"><span>Floors</span><strong>${p.floors} Levels</strong></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="portfolio.html" class="btn btn-primary btn-sm">Open Portfolio</a>
+            <a href="calculator.html?area=${p.areaSqm}" class="btn btn-outline btn-sm">Estimate Similar</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Render process
+    const processEl = document.getElementById("home-process-grid");
+    if (processEl) {
+      processEl.innerHTML = PROCESS_PHASES.map((ph) => `
+        <div class="process-card reveal">
+          <div class="process-num">${escapeHtml(ph.step)}</div>
+          <span class="badge mb-3">${escapeHtml(ph.duration)}</span>
+          <h3>${escapeHtml(ph.title)}</h3>
+          <p class="text-sm mt-2">${escapeHtml(ph.summary)}</p>
+          <ul>${ph.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    }
+
+    // Render testimonials
+    const testEl = document.getElementById("home-testimonials-grid");
+    if (testEl) {
+      testEl.innerHTML = TESTIMONIALS_DATA.map((t) => `
+        <div class="testimonial-card reveal">
+          <div>
+            <div class="testimonial-stars mb-3">${"★".repeat(t.rating)}</div>
+            <p class="testimonial-quote">"${escapeHtml(t.quote)}"</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="avatar">${escapeHtml(t.author.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</div>
+            <div>
+              <strong>${escapeHtml(t.author)}</strong>
+              <div class="text-xs text-muted">${escapeHtml(t.role)} • ${escapeHtml(t.project)}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Render FAQ accordion (first 5)
+    const faqEl = document.getElementById("home-faq-accordion");
+    if (faqEl) {
+      faqEl.innerHTML = FAQ_DATA.slice(0, 5).map((f, i) => `
+        <div class="accordion-item ${i === 0 ? "is-open" : ""}">
+          <button type="button" class="accordion-trigger">
+            <span>${escapeHtml(f.q)}</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="accordion-content" style="${i === 0 ? "max-height:260px;" : ""}">
+            <div class="accordion-content-inner">${escapeHtml(f.a)}</div>
+          </div>
+        </div>
+      `).join("");
+      initAccordions(faqEl.parentElement);
+    }
+
+    // Quick Estimator live logic
+    function updateQuickCalc() {
+      const type = document.getElementById("qc-type")?.value || "residential";
+      const tier = document.getElementById("qc-tier")?.value || "standard";
+      const area = Math.max(20, Number(document.getElementById("qc-area")?.value) || 320);
+      const base = (BUILDING_TYPES[type]?.baseRatePerSqmUSD || 620) * (FINISH_TIERS[tier]?.multiplier || 1);
+      const total = area * base * 1.1; // +10% contingency
+      const out = document.getElementById("qc-output");
+      if (out) out.textContent = formatMoney(total);
+    }
+
+    ["qc-type", "qc-tier", "qc-area"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", updateQuickCalc);
+      document.getElementById(id)?.addEventListener("change", updateQuickCalc);
+    });
+
+    document.getElementById("qc-expand-btn")?.addEventListener("click", () => {
+      const area = Math.max(20, Number(document.getElementById("qc-area")?.value) || 320);
+      window.location.href = `calculator.html?area=${area}`;
+    });
+
+    updateQuickCalc();
+    renderFeatured();
+    window.addEventListener("apex:currency", () => {
+      updateQuickCalc();
+      renderFeatured();
+    });
+  </script>
+</body>
+</html>

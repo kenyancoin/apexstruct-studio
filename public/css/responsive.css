@@ -1,0 +1,349 @@
+/* ==========================================================================
+   ApexStruct Studio — Responsive Breakpoints & Print Stylesheets
+   Covers 4K, Laptop, Tablet, Mobile & Printable BOQ/Blueprint Reports
+   ========================================================================== */
+
+/* Large Desktop / Laptop (<= 1200px) */
+@media (max-width: 1200px) {
+  .footer-main {
+    grid-template-columns: 1.4fr repeat(2, 1fr);
+  }
+
+  .quick-calc-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-calc-result {
+    grid-column: span 2;
+  }
+
+  .process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cad-workspace {
+    grid-template-columns: 72px 1fr 260px;
+  }
+}
+
+/* Tablet Landscape / Small Desktop (<= 1024px) */
+@media (max-width: 1024px) {
+  .nav-desktop {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  .blueprint-float-card {
+    position: static;
+    margin-top: var(--space-4);
+  }
+
+  .calc-layout,
+  .contact-layout,
+  .service-detail-card {
+    grid-template-columns: 1fr;
+  }
+
+  .calc-summary-sticky {
+    position: static;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-default);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .sidebar-label {
+    display: none;
+  }
+
+  .sidebar-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .cad-shell {
+    height: auto;
+    min-height: 0;
+  }
+
+  .cad-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .cad-toolrail {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-default);
+    overflow-x: auto;
+  }
+
+  .cad-stage {
+    height: 460px;
+  }
+
+  .cad-inspector {
+    border-left: 0;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet Portrait (<= 768px) */
+@media (max-width: 768px) {
+  .topbar {
+    display: none;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-block: var(--space-14);
+  }
+
+  .hero-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .quick-calc-band {
+    margin-top: var(--space-6);
+  }
+
+  .quick-calc-card {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-calc-result {
+    grid-column: span 1;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.span-2 {
+    grid-column: span 1;
+  }
+
+  .deliverables-list {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .stepper {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .step::after {
+    display: none;
+  }
+
+  .filter-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-controls {
+    width: 100%;
+  }
+
+  .filter-controls > * {
+    flex: 1 1 160px;
+  }
+
+  .compare-tray {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    width: calc(100vw - 2rem);
+  }
+}
+
+/* Mobile (<= 560px) */
+@media (max-width: 560px) {
+  .header-actions .btn-hide-mobile {
+    display: none;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-newsletter-form {
+    flex-direction: column;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card-header,
+  .card-body,
+  .card-footer {
+    padding-inline: var(--space-4);
+  }
+
+  .modal-body {
+    padding: var(--space-4);
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .toast-container {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    max-width: none;
+  }
+
+  .back-to-top {
+    left: var(--space-3);
+    bottom: var(--space-3);
+  }
+
+  .cad-stage {
+    height: 360px;
+  }
+}
+
+/* Extra-Small Mobile (<= 400px) */
+@media (max-width: 400px) {
+  .brand-tagline {
+    display: none;
+  }
+
+  .hero-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .project-specs-mini {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ==========================================================================
+   Print Stylesheet — Crisp BOQ Reports, Proposals & Invoices
+   ========================================================================== */
+
+@media print {
+  :root {
+    --bg-body: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f3f4f6;
+    --text-primary: #000000;
+    --text-secondary: #1f2937;
+    --border-default: #cbd5e1;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  .topbar,
+  .site-header,
+  .site-footer,
+  .back-to-top,
+  .toast-container,
+  .mobile-drawer,
+  .mobile-backdrop,
+  .compare-tray,
+  .app-sidebar,
+  .no-print,
+  button:not(.print-keep) {
+    display: none !important;
+  }
+
+  .section,
+  .container,
+  .app-main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .calc-layout,
+  .app-shell {
+    display: block !important;
+  }
+
+  .card,
+  .table-wrap,
+  .calc-total-banner {
+    box-shadow: none !important;
+    border: 1px solid #94a3b8 !important;
+    break-inside: avoid;
+  }
+
+  .calc-total-banner {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  .calc-total-banner .label,
+  .calc-total-banner .amount {
+    color: #0f172a !important;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}

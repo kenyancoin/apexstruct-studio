@@ -1,0 +1,30 @@
+{
+  "name": "apexstruct-studio",
+  "version": "1.0.0",
+  "description": "ApexStruct Studio — Enterprise Architecture, Structural Engineering & Construction Design-Build Platform",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "seed": "node server/db.js --seed"
+  },
+  "keywords": [
+    "construction",
+    "architecture",
+    "structural-engineering",
+    "cad",
+    "floor-plan",
+    "boq-estimator",
+    "design-build"
+  ],
+  "author": "ApexStruct Studio",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
