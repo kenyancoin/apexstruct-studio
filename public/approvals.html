@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="amber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenya Building Approval &amp; NCA Checklist | ApexStruct Studio</title>
+  <meta name="description" content="Track Kenya building approvals end-to-end: Title &amp; Survey, BORAQS Architect &amp; EBK Structural stamps, County Government submission, NEMA, NCA registration, statutory inspections &amp; Occupation Certificate." />
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexStruct" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/upgrades.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Hero -->
+    <section class="upg-hero">
+      <div class="container">
+        <div class="upg-hero-inner">
+          <div class="upg-hero-copy">
+            <span class="upg-kicker">Kenya Regulatory Readiness</span>
+            <h1 class="upg-hero-title">Building Approval &amp; NCA Checklist</h1>
+            <p class="upg-hero-subtitle">
+              Track every statutory milestone before and during construction â€” from Title Search &amp; Survey through
+              BORAQS/EBK stamps, County Government submission, NEMA, NCA registration, site inspections, and Occupation Certificate.
+            </p>
+          </div>
+          <div class="upg-hero-actions">
+            <a class="btn btn-secondary btn-sm" href="proposal.html">Proposal Sheet</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="apr-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="apr-reset-btn">Reset Checklist</button>
+            <button type="button" class="btn btn-primary btn-sm" id="apr-print-btn">Print / PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="upg-section">
+      <div class="container">
+        <!-- Project Metadata Card -->
+        <div class="upg-card" style="margin-bottom:22px;">
+          <div class="upg-card-header">
+            <div>
+              <h2 class="upg-card-title">Project Identification &amp; Filing Details</h2>
+              <p class="upg-card-desc">Saved automatically in your browser and included on the printable PDF checklist.</p>
+            </div>
+            <span class="upg-status-pill is-info" id="apr-save-indicator">Auto-saved locally</span>
+          </div>
+          <div class="upg-grid-4">
+            <div class="upg-field" style="margin-bottom:0;">
+              <label for="apr-meta-project">Project Title</label>
+              <input id="apr-meta-project" class="upg-input" type="text" placeholder="e.g., Proposed 4BR Maisonette" />
+            </div>
+            <div class="upg-field" style="margin-bottom:0;">
+              <label for="apr-meta-lr">Plot / L.R. / Title Number</label>
+              <input id="apr-meta-lr" class="upg-input" type="text" placeholder="e.g., Kiambu/Ruiru/1234" />
+            </div>
+            <div class="upg-field" style="margin-bottom:0;">
+              <label for="apr-meta-county">County Government</label>
+              <input id="apr-meta-county" class="upg-input" type="text" placeholder="e.g., Nairobi / Kiambu / Machakos" />
+            </div>
+            <div class="upg-field" style="margin-bottom:0;">
+              <label for="apr-meta-owner">Client / Registered Owner</label>
+              <input id="apr-meta-owner" class="upg-input" type="text" placeholder="Owner full name or company" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Summary Strip -->
+        <div class="apr-summary-strip">
+          <div class="upg-card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="upg-kpi-label" style="margin:0;">Overall Approval Readiness</span>
+              <strong id="apr-pct-label" style="font-size:1.25rem; color:var(--accent, #d97706);">0%</strong>
+            </div>
+            <div class="upg-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="apr-progressbar">
+              <div class="upg-progress-bar" id="apr-progress-fill"></div>
+            </div>
+            <div class="upg-kpi-sub" id="apr-status-summary" style="margin-top:8px;">0 of 0 statutory items completed</div>
+          </div>
+
+          <div class="upg-kpi-card is-accent">
+            <div class="upg-kpi-label">Completed</div>
+            <div class="upg-kpi-value" id="apr-count-done">0</div>
+            <div class="upg-kpi-sub">Signed / filed / approved</div>
+          </div>
+
+          <div class="upg-kpi-card">
+            <div class="upg-kpi-label">Remaining Mandatory</div>
+            <div class="upg-kpi-value" id="apr-count-mandatory">0</div>
+            <div class="upg-kpi-sub">Required before occupancy</div>
+          </div>
+
+          <div class="upg-kpi-card">
+            <div class="upg-kpi-label">Site-Ready Check</div>
+            <div class="upg-kpi-value" id="apr-ready-badge">Pending</div>
+            <div class="upg-kpi-sub">Pre-groundbreaking phases</div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="upg-tabs no-print" style="margin-bottom:20px;">
+          <button type="button" class="upg-tab-btn is-active" data-apr-filter="all">All Items</button>
+          <button type="button" class="upg-tab-btn" data-apr-filter="pending">Pending Only</button>
+          <button type="button" class="upg-tab-btn" data-apr-filter="done">Completed Only</button>
+          <button type="button" class="upg-tab-btn" data-apr-filter="mandatory">Mandatory Only</button>
+        </div>
+
+        <!-- Checklist Container -->
+        <div id="apr-phases-mount"></div>
+
+        <!-- Advisory & WhatsApp Help Box -->
+        <div class="upg-card" style="margin-top:26px;">
+          <div class="upg-hero-inner" style="align-items:center;">
+            <div style="max-width:720px;">
+              <h3 class="upg-card-title" style="margin-bottom:6px;">Need Help Preparing Drawings for County, NEMA &amp; NCA?</h3>
+              <p class="upg-card-desc" style="font-size:0.9rem;">
+                ApexStruct Studio coordinates architectural drawings, structural calculations, BOQ pricing, and statutory submission packs across Kenya.
+                Always verify exact submission fees and statutory levy rates directly with your County Government portal and the official NCA / NEMA offices, as rates vary by project value, zone, and category.
+              </p>
+            </div>
+            <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
+              <a class="btn btn-primary btn-sm" target="_blank" rel="noopener"
+                 href="https://wa.me/254745453169?text=Hello%20ApexStruct%20Studio%2C%20I%20would%20like%20assistance%20with%20County%20building%20approvals%20and%20NCA%20registration.">
+                WhatsApp Engineer (+254 745 453 169)
+              </a>
+              <a class="btn btn-secondary btn-sm" href="mailto:cointechke@gmail.com?subject=Building%20Approval%20%26%20NCA%20Inquiry">
+                Email cointechke@gmail.com
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+    <script type="module" src="js/core/ui.js"></script>
+  <script src="js/modules/approvals.js"></script>
+</body>
+</html>

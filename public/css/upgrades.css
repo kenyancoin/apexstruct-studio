@@ -1,0 +1,1092 @@
+/* ==========================================================================
+   ApexStruct Studio — Upgrades Stylesheet (Upgrades #1 through #7)
+   Covers:
+   - #1 Multi-Project Save Library & WhatsApp Share Modal
+   - #2 Compound & Yard -> BOQ Estimator Cards & Tables
+   - #3 Structural & Site Materials Calculator (engineering.html)
+   - #4 Client Presentation Sheet / Proposal Export (A4/A3 Print Ready)
+   - #5 First-Person 3D Walkthrough HUD & Lighting Controls
+   - #6 Kenya Building Approval & NCA Readiness Checklist (approvals.html)
+   - #7 CAD Usability Polish Controls & Status Pills
+   Uses existing CSS variables with safe fallbacks for Light/Dark themes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Upgrade Layout Helpers & Surfaces
+   -------------------------------------------------------------------------- */
+.upg-hero {
+  position: relative;
+  padding: 56px 0 42px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background:
+    radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.12), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.10), transparent 38%),
+    var(--surface-alt, #f8fafc);
+}
+
+.upg-hero-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.upg-hero-copy {
+  max-width: 720px;
+}
+
+.upg-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent, #d97706);
+  background: var(--accent-soft, rgba(217, 119, 6, 0.12));
+  border: 1px solid var(--accent-border, rgba(217, 119, 6, 0.3));
+}
+
+.upg-hero-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--text, #0f172a);
+}
+
+.upg-hero-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-muted, #475569);
+}
+
+.upg-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.upg-section {
+  padding: 36px 0 64px;
+}
+
+.upg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.upg-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.upg-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.upg-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.upg-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm, 0 4px 18px rgba(15, 23, 42, 0.05));
+}
+
+.upg-card-compact {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.upg-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+}
+
+.upg-card-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+}
+
+.upg-card-desc {
+  margin: 4px 0 0;
+  font-size: 0.87rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* --------------------------------------------------------------------------
+   2. Form Controls, Inputs & Sliders
+   -------------------------------------------------------------------------- */
+.upg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.upg-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text, #1e293b);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upg-field-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+}
+
+.upg-input,
+.upg-select,
+.upg-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.4));
+  background: var(--surface-alt, #f8fafc);
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.upg-input:focus,
+.upg-select:focus,
+.upg-textarea:focus {
+  outline: none;
+  border-color: var(--accent, #d97706);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(217, 119, 6, 0.18));
+}
+
+.upg-textarea {
+  resize: vertical;
+  min-height: 78px;
+}
+
+.upg-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.upg-form-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Metric Tiles, Badges & Progress Bars
+   -------------------------------------------------------------------------- */
+.upg-kpi-card {
+  background: var(--surface-alt, #f8fafc);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.upg-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #64748b);
+  margin-bottom: 6px;
+}
+
+.upg-kpi-value {
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  color: var(--text, #0f172a);
+  line-height: 1.2;
+}
+
+.upg-kpi-sub {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.upg-kpi-card.is-accent {
+  background: var(--accent-soft, rgba(217, 119, 6, 0.10));
+  border-color: var(--accent-border, rgba(217, 119, 6, 0.35));
+}
+
+.upg-kpi-card.is-accent .upg-kpi-value {
+  color: var(--accent, #b45309);
+}
+
+.upg-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.upg-status-pill.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.upg-status-pill.is-warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.upg-status-pill.is-danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.upg-status-pill.is-info {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1d4ed8;
+  border: 1px solid rgba(59, 130, 246, 0.32);
+}
+
+.upg-progress-wrap {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-alt, #e2e8f0);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+  overflow: hidden;
+}
+
+.upg-progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent, #d97706), #10b981);
+  transition: width 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. Tabs Bar
+   -------------------------------------------------------------------------- */
+.upg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+}
+
+.upg-tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #475569);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.upg-tab-btn:hover {
+  color: var(--text, #0f172a);
+  background: var(--surface-alt, #f1f5f9);
+}
+
+.upg-tab-btn.is-active {
+  background: var(--accent, #d97706);
+  color: #ffffff;
+  border-color: var(--accent, #d97706);
+}
+
+.upg-tab-panel {
+  display: none;
+}
+
+.upg-tab-panel.is-active {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   5. Data Tables
+   -------------------------------------------------------------------------- */
+.upg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  border-radius: 12px;
+}
+
+.upg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 540px;
+}
+
+.upg-table th,
+.upg-table td {
+  padding: 11px 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  color: var(--text, #0f172a);
+  vertical-align: top;
+}
+
+.upg-table th {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-alt, #f8fafc);
+  color: var(--text-muted, #475569);
+}
+
+.upg-table tr:last-child td {
+  border-bottom: none;
+}
+
+.upg-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.upg-table tr.is-subtotal td {
+  background: var(--surface-alt, #f8fafc);
+  font-weight: 700;
+}
+
+.upg-table tr.is-total td {
+  background: var(--accent-soft, rgba(217, 119, 6, 0.12));
+  font-weight: 800;
+  font-size: 0.96rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. Engineering Staircase SVG Diagram & Mix Visual Bar
+   -------------------------------------------------------------------------- */
+.upg-stair-preview {
+  width: 100%;
+  min-height: 240px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+    var(--surface-alt, #f8fafc);
+  background-size: 20px 20px;
+  padding: 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upg-stair-preview svg {
+  width: 100%;
+  height: 220px;
+  max-width: 680px;
+}
+
+.upg-rebar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-alt, #f8fafc);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+}
+
+.upg-note-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: var(--text, #1e293b);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.upg-note-box.is-warn {
+  background: rgba(245, 158, 11, 0.10);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   7. Approvals Checklist (approvals.html)
+   -------------------------------------------------------------------------- */
+.apr-summary-strip {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+.apr-phase {
+  margin-bottom: 22px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.26));
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.apr-phase-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-alt, #f8fafc);
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+}
+
+.apr-phase-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+
+.apr-phase-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted, #64748b);
+}
+
+.apr-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 160px;
+  gap: 14px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  align-items: start;
+}
+
+.apr-item:last-child {
+  border-bottom: none;
+}
+
+.apr-item.is-done {
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.apr-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  accent-color: #10b981;
+  cursor: pointer;
+}
+
+.apr-item-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+  margin: 0 0 4px;
+}
+
+.apr-item.is-done .apr-item-title {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.apr-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.apr-item-desc {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted, #475569);
+}
+
+.apr-item-note {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--border, rgba(148, 163, 184, 0.45));
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.apr-item-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* --------------------------------------------------------------------------
+   8. Client Presentation Sheet / Proposal Export (proposal.html)
+   -------------------------------------------------------------------------- */
+.prop-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.prop-controls {
+  position: sticky;
+  top: 84px;
+}
+
+.prop-sheet-wrap {
+  background: var(--surface-alt, #e2e8f0);
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+  overflow-x: auto;
+}
+
+.prop-sheet {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.prop-sheet.is-a3 {
+  max-width: 1280px;
+}
+
+.prop-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 34px;
+  background: linear-gradient(125deg, #0f172a 0%, #1e293b 65%, #b45309 100%);
+  color: #f8fafc;
+}
+
+.prop-brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.prop-brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #d97706;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.prop-brand-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.prop-brand-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.prop-contact-block {
+  text-align: right;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.prop-body {
+  padding: 28px 34px 34px;
+}
+
+.prop-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.prop-meta-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.prop-meta-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.prop-section-title {
+  margin: 24px 0 12px;
+  padding-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #0f172a;
+  border-bottom: 2px solid #d97706;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prop-snapshots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.prop-snap-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.prop-snap-cap {
+  padding: 7px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+  background: #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.prop-snap-img-wrap {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #ffffff;
+}
+
+.prop-snap-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.prop-snap-empty {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748b;
+  padding: 20px;
+}
+
+.prop-sheet .upg-table th,
+.prop-sheet .upg-table td {
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.prop-sheet .upg-table th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.prop-signatures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+  padding-top: 16px;
+}
+
+.prop-sig-line {
+  border-top: 1px solid #334155;
+  margin-top: 40px;
+  padding-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.prop-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 34px;
+  font-size: 0.74rem;
+  color: #64748b;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* --------------------------------------------------------------------------
+   9. Multi-Project Library & WhatsApp Share Modal (#1)
+   -------------------------------------------------------------------------- */
+.ps-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ps-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  border-radius: 18px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+}
+
+.ps-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--surface-alt, #f8fafc);
+}
+
+.ps-modal-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.ps-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.ps-modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+.ps-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ps-project-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+  background: var(--surface-alt, #f8fafc);
+}
+
+.ps-project-item.is-active {
+  border-color: var(--accent, #d97706);
+  background: var(--accent-soft, rgba(217, 119, 6, 0.08));
+}
+
+.ps-project-info {
+  min-width: 200px;
+  flex: 1;
+}
+
+.ps-project-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text, #0f172a);
+  margin: 0 0 3px;
+}
+
+.ps-project-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.ps-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ps-share-link-box {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+  background: var(--surface-alt, #f8fafc);
+  color: var(--text, #0f172a);
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   10. First-Person 3D Walkthrough HUD (#5)
+   -------------------------------------------------------------------------- */
+.v3d-walk-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.80);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 0.76rem;
+}
+
+.v3d-walk-hud.is-active {
+  display: flex;
+}
+
+.v3d-walk-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  gap: 4px;
+  justify-content: center;
+}
+
+.v3d-walk-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 250, 252, 0.25);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v3d-walk-btn:active {
+  background: #d97706;
+}
+
+/* --------------------------------------------------------------------------
+   11. Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .upg-split,
+  .prop-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .prop-controls {
+    position: static;
+  }
+
+  .apr-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .upg-grid-2,
+  .upg-grid-3,
+  .upg-grid-4,
+  .upg-form-row,
+  .upg-form-row-3,
+  .prop-meta-grid,
+  .prop-snapshots,
+  .prop-signatures {
+    grid-template-columns: 1fr;
+  }
+
+  .apr-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .apr-item-date {
+    grid-column: 2;
+    max-width: 200px;
+  }
+
+  .upg-rebar-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prop-contact-block {
+    text-align: left;
+  }
+
+  .prop-banner,
+  .prop-body,
+  .prop-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .apr-summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .upg-hero {
+    padding: 38px 0 28px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Crisp Print / PDF Rules (Engineering, Approvals, Proposal A4/A3)
+   -------------------------------------------------------------------------- */
+@media print {
+  .site-header,
+  .site-footer,
+  #site-header-mount,
+  #site-footer-mount,
+  #floating-chat-wrap,
+  .upg-hero-actions,
+  .prop-controls,
+  .upg-tabs,
+  .no-print,
+  .ps-modal-backdrop {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .prop-sheet-wrap {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .prop-sheet,
+  .prop-sheet.is-a3 {
+    max-width: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .prop-banner {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .upg-card,
+  .apr-phase {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .prop-snap-box,
+  .prop-signatures {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .upg-table {
+    min-width: 0 !important;
+  }
+
+  .upg-hero {
+    padding: 16px 0 !important;
+    background: #ffffff !important;
+  }
+
+  .upg-section {
+    padding: 12px 0 !important;
+  }
+
+  .apr-item-note {
+    border-style: solid !important;
+    border-color: #cbd5e1 !important;
+  }
+}

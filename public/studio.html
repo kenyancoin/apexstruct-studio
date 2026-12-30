@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2D Floor Plan &amp; CAD Studio — ApexStruct Studio</title>
-  <meta name="description" content="Browser-native 2D architectural floor plan designer with custom colouring, 26 furniture/landscape/MEP objects, snap-to-grid walls, rooms, doors, windows, columns, stairs, dimensions, PNG/JSON export, 3D orbit viewing, and live area calculations." />
+  <meta name="description" content="Browser-native 2D architectural floor plan designer with custom colouring, 50+ furniture/yard/landscape/MEP objects, snap-to-grid walls, rooms, doors, windows, columns, stairs, dimensions, multi-project library, WhatsApp share links, PNG/JSON export, 3D orbit viewing, and live area calculations." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/upgrades.css" />
   <meta name="theme-color" content="#0b1929" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,6 +31,7 @@
           <span class="badge badge-brand">CAD STUDIO PRO</span>
           <select id="cad-template" class="form-select" style="width:auto;padding:5px 10px;font-size:12px;" aria-label="Load blueprint template">
             <option value="">Load Template...</option>
+            <option value="compound">Full Gated Compound &amp; Yard</option>
             <option value="villa">Modern 3BR Courtyard Villa</option>
             <option value="office">Commercial Office Suite</option>
             <option value="studio">Open-Plan Studio Apt</option>
@@ -58,12 +60,15 @@
         </div>
 
         <div class="cad-topbar-group">
+          <button type="button" class="btn btn-outline btn-xs" id="cad-open-library" title="Save &amp; load unlimited named projects">Projects</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-share-wa" title="Generate shareable link for WhatsApp">Share</button>
           <label class="btn btn-outline btn-xs" style="cursor:pointer;">
             Import JSON
             <input type="file" id="cad-import-json" accept="application/json" hidden />
           </label>
           <button type="button" class="btn btn-outline btn-xs" id="cad-export-json">Save JSON</button>
           <button type="button" class="btn btn-secondary btn-xs" id="cad-export-png">Export PNG</button>
+          <button type="button" class="btn btn-outline btn-xs" id="cad-send-proposal" title="Capture 2D snapshot &amp; open A4/A3 Client Proposal PDF">Proposal PDF</button>
           <a href="viewer3d.html" class="btn btn-success btn-xs" title="Orbit your coloured 2D plan in interactive 3D">View in 3D &rarr;</a>
           <button type="button" class="btn btn-primary btn-xs" id="cad-send-boq">Estimate Cost &rarr;</button>
         </div>
@@ -73,7 +78,7 @@
       <div class="cad-workspace">
         <!-- Left Drawing Tool Rail -->
         <aside class="cad-toolrail" aria-label="CAD Drawing Tools">
-          <button type="button" class="cad-tool-btn is-active" data-cad-tool="select" title="Select & Move (Esc)">
+          <button type="button" class="cad-tool-btn is-active" data-cad-tool="select" title="Select &amp; Move (Esc)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 7 18 3-7 7-3Z"/></svg>
             <span>Select</span>
           </button>
@@ -164,7 +169,7 @@
           </div>
 
           <div class="cad-inspector-section">
-            <div class="cad-inspector-title"><span>Object Library (26+)</span></div>
+            <div class="cad-inspector-title"><span>Object Library (50+)</span></div>
             <select id="cad-furniture-kind" class="form-select" style="font-size:12px;" aria-label="Choose object to place"></select>
             <p class="text-xs text-muted mt-2">Pick any item, then click the blueprint to drop it.</p>
           </div>
@@ -172,6 +177,16 @@
           <div class="cad-inspector-section">
             <div class="cad-inspector-title"><span>Selected Element</span></div>
             <div id="cad-properties-panel"></div>
+          </div>
+
+          <div class="cad-inspector-section">
+            <div class="cad-inspector-title"><span>Precision &amp; Polish</span></div>
+            <label class="check-label text-xs" style="margin-bottom:6px;display:flex;gap:6px;align-items:center;">
+              <input type="checkbox" id="cad-mag-snap-toggle" checked />
+              <span>Magnetic Door/Window Wall Snap</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-xs btn-block" id="cad-snap-openings-now">Snap All Openings to Walls</button>
+            <p class="text-xs text-muted mt-2">Auto-aligns doors &amp; windows to the nearest wall axis &amp; angle.</p>
           </div>
 
           <div class="cad-inspector-section">
@@ -196,15 +211,17 @@
       <!-- Bottom Status Bar -->
       <div class="cad-statusbar">
         <span>SCALE: <strong>1m = 40px</strong> • METRIC (m / m²)</span>
-        <span>SYNC: <strong>COLOURS &amp; OBJECTS &rarr; 3D VIEWER</strong></span>
-        <span>TIP: Click <strong>View in 3D &rarr;</strong> to orbit your coloured design</span>
+        <span>SYNC: <strong>COLOURS, OBJECTS &amp; LIBRARY &rarr; 3D &amp; PROPOSAL</strong></span>
+        <span>TIP: Use <strong>Projects</strong> to save multiple compounds or <strong>Share</strong> via WhatsApp</span>
       </div>
     </section>
   </main>
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/core/project-store.js"></script>
   <script type="module" src="js/core/ui.js"></script>
   <script type="module" src="js/modules/studio.js"></script>
+  <script type="module" src="js/modules/studio-upgrades.js"></script>
 </body>
 </html>

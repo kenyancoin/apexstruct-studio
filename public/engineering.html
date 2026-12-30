@@ -1,0 +1,531 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="amber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Structural &amp; Site Materials Calculator | ApexStruct Studio</title>
+  <meta name="description" content="Calculate concrete mix ratios (C15â€“C35), 50kg cement bags, river sand, ballast, Y8â€“Y25 rebar weights &amp; 12m bars, staircase ergonomics (2R+T), tiles, paint, roofing sheets &amp; masonry blocks." />
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexStruct" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/upgrades.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Hero Header -->
+    <section class="upg-hero">
+      <div class="container">
+        <div class="upg-hero-inner">
+          <div class="upg-hero-copy">
+            <span class="upg-kicker">Site Engineering Suite</span>
+            <h1 class="upg-hero-title">Structural &amp; Site Materials Calculator</h1>
+            <p class="upg-hero-subtitle">
+              Practical Kenyan construction quantities for concrete batching (C15â€“C35), rebar bending &amp; 12m bar ordering,
+              ergonomic staircase geometry (2R&nbsp;+&nbsp;T), tiles, paint, roofing sheets, and masonry blocks.
+            </p>
+          </div>
+          <div class="upg-hero-actions">
+            <a class="btn btn-secondary btn-sm" href="calculator.html">Full BOQ Estimator</a>
+            <a class="btn btn-secondary btn-sm" href="approvals.html">NCA Checklist</a>
+            <button type="button" class="btn btn-outline btn-sm" id="eng-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="eng-print-btn">Print / PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="upg-section">
+      <div class="container">
+        <!-- Tool Tabs -->
+        <div class="upg-tabs" role="tablist" aria-label="Engineering Calculators">
+          <button type="button" class="upg-tab-btn is-active" data-eng-tab="concrete" role="tab" aria-selected="true">
+            1. Concrete Mix Batcher
+          </button>
+          <button type="button" class="upg-tab-btn" data-eng-tab="rebar" role="tab" aria-selected="false">
+            2. Rebar (Y8â€“Y25) &amp; 12m Bars
+          </button>
+          <button type="button" class="upg-tab-btn" data-eng-tab="stair" role="tab" aria-selected="false">
+            3. Staircase Designer (2R+T)
+          </button>
+          <button type="button" class="upg-tab-btn" data-eng-tab="finishes" role="tab" aria-selected="false">
+            4. Tiles, Paint, Roof &amp; Masonry
+          </button>
+        </div>
+
+        <!-- ===============================================================
+             TAB 1: CONCRETE MIX BATCHER (C15 - C35)
+             =============================================================== -->
+        <div class="upg-tab-panel is-active" id="eng-panel-concrete">
+          <div class="upg-split">
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Concrete Inputs</h2>
+                  <p class="upg-card-desc">Choose structural grade and pour dimensions.</p>
+                </div>
+              </div>
+
+              <div class="upg-field">
+                <label for="conc-mode">Input Mode</label>
+                <select id="conc-mode" class="upg-select">
+                  <option value="dims">By Dimensions (L &times; W &times; Depth)</option>
+                  <option value="volume">Direct Wet Volume (m&sup3;)</option>
+                </select>
+              </div>
+
+              <div id="conc-dims-wrap">
+                <div class="upg-form-row-3">
+                  <div class="upg-field">
+                    <label for="conc-len">Length (m)</label>
+                    <input id="conc-len" class="upg-input" type="number" min="0.1" step="0.1" value="12" />
+                  </div>
+                  <div class="upg-field">
+                    <label for="conc-wid">Width (m)</label>
+                    <input id="conc-wid" class="upg-input" type="number" min="0.1" step="0.1" value="8" />
+                  </div>
+                  <div class="upg-field">
+                    <label for="conc-dep">Depth (mm)</label>
+                    <input id="conc-dep" class="upg-input" type="number" min="25" step="5" value="150" />
+                  </div>
+                </div>
+                <div class="upg-field">
+                  <label for="conc-count">No. of Identical Members</label>
+                  <input id="conc-count" class="upg-input" type="number" min="1" step="1" value="1" />
+                </div>
+              </div>
+
+              <div id="conc-vol-wrap" style="display:none;">
+                <div class="upg-field">
+                  <label for="conc-vol">Wet Concrete Volume (m&sup3;)</label>
+                  <input id="conc-vol" class="upg-input" type="number" min="0.1" step="0.1" value="14.4" />
+                </div>
+              </div>
+
+              <div class="upg-field">
+                <label for="conc-grade">Concrete Grade &amp; Nominal Mix Ratio</label>
+                <select id="conc-grade" class="upg-select">
+                  <option value="C15">C15 (1:2:4) â€” Blinding, Beds, Light Footings</option>
+                  <option value="C20" selected>C20 (1:1.5:3) â€” Residential Slabs, Beams &amp; Columns</option>
+                  <option value="C25">C25 (1:1:2) â€” Structural Columns, Suspended Slabs</option>
+                  <option value="C30">C30 (1:1:1.8) â€” Heavy Structural / Water Retaining</option>
+                  <option value="C35">C35 (1:0.9:1.6) â€” High-Strength Commercial Frames</option>
+                  <option value="SCREED">Screed (1:3) â€” Floor Mortar Topping</option>
+                </select>
+              </div>
+
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="conc-dry-factor">Dry Volume Factor</label>
+                  <input id="conc-dry-factor" class="upg-input" type="number" min="1.2" max="1.8" step="0.02" value="1.54" />
+                </div>
+                <div class="upg-field">
+                  <label for="conc-waste">Wastage Allowance (%)</label>
+                  <input id="conc-waste" class="upg-input" type="number" min="0" max="25" step="1" value="5" />
+                </div>
+              </div>
+
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="conc-wc">Water / Cement Ratio</label>
+                  <input id="conc-wc" class="upg-input" type="number" min="0.35" max="0.7" step="0.01" value="0.50" />
+                </div>
+                <div class="upg-field">
+                  <label for="conc-bag-kg">Cement Bag Size (kg)</label>
+                  <input id="conc-bag-kg" class="upg-input" type="number" min="25" max="50" step="25" value="50" />
+                </div>
+              </div>
+
+              <div class="upg-note-box">
+                Standard Kenyan site batching guide uses a <strong>1.54 dry-to-wet bulking factor</strong> and
+                <strong>50 kg cement bags</strong> (~0.035 m&sup3; loose volume per bag). Wheelbarrow estimate uses
+                <strong>0.06 m&sup3;</strong> (60 L) per level barrow.
+              </div>
+            </div>
+
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Batching Order Quantities</h2>
+                  <p class="upg-card-desc">Ready for hardware quotation &amp; site mixer batching.</p>
+                </div>
+                <span class="upg-status-pill is-info" id="conc-ratio-badge">C20 &bull; 1:1.5:3</span>
+              </div>
+
+              <div class="upg-grid-4" style="margin-bottom:18px;">
+                <div class="upg-kpi-card is-accent">
+                  <div class="upg-kpi-label">Cement Bags</div>
+                  <div class="upg-kpi-value" id="conc-out-bags">0</div>
+                  <div class="upg-kpi-sub" id="conc-out-cement-kg">0 kg total</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">River Sand</div>
+                  <div class="upg-kpi-value" id="conc-out-sand-m3">0 m&sup3;</div>
+                  <div class="upg-kpi-sub" id="conc-out-sand-ton">0 tonnes</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">Ballast (12â€“20mm)</div>
+                  <div class="upg-kpi-value" id="conc-out-agg-m3">0 m&sup3;</div>
+                  <div class="upg-kpi-sub" id="conc-out-agg-ton">0 tonnes</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">Mixing Water</div>
+                  <div class="upg-kpi-value" id="conc-out-water">0 L</div>
+                  <div class="upg-kpi-sub" id="conc-out-cost">Est. cost: â€”</div>
+                </div>
+              </div>
+
+              <div class="upg-table-wrap">
+                <table class="upg-table">
+                  <thead>
+                    <tr>
+                      <th>Material</th>
+                      <th class="is-num">Volume / Qty</th>
+                      <th class="is-num">Mass (approx.)</th>
+                      <th class="is-num">Wheelbarrows</th>
+                      <th class="is-num">Est. Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody id="conc-table-body"></tbody>
+                </table>
+              </div>
+              <p class="upg-field-hint" style="margin-top:10px;">
+                Note: For critical structural pours, always verify mix design through a registered structural engineer (EBK) and conduct concrete cube strength tests at 7 &amp; 28 days.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 2: REBAR WEIGHT & 12M BAR SCHEDULE
+             =============================================================== -->
+        <div class="upg-tab-panel" id="eng-panel-rebar">
+          <div class="upg-card" style="margin-bottom:20px;">
+            <div class="upg-card-header">
+              <div>
+                <h2 class="upg-card-title">Reinforcement Bar List (Y8 â€“ Y25)</h2>
+                <p class="upg-card-desc">Formula: Weight per metre = D&sup2; / 162.2 (kg/m). Standard commercial bar length = 12 m.</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="rebar-add-row">+ Add Bar Line</button>
+                <button type="button" class="btn btn-outline btn-sm" id="rebar-preset-slab">Load Typical Slab Preset</button>
+              </div>
+            </div>
+
+            <div class="upg-form-row" style="max-width:460px; margin-bottom:14px;">
+              <div class="upg-field">
+                <label for="rebar-waste">Lapping &amp; Cutting Waste (%)</label>
+                <input id="rebar-waste" class="upg-input" type="number" min="0" max="30" step="1" value="8" />
+              </div>
+              <div class="upg-field">
+                <label for="rebar-stock-len">Stock Bar Length (m)</label>
+                <input id="rebar-stock-len" class="upg-input" type="number" min="6" max="12" step="1" value="12" />
+              </div>
+            </div>
+
+            <div id="rebar-rows-wrap"></div>
+          </div>
+
+          <div class="upg-grid-4" style="margin-bottom:18px;">
+            <div class="upg-kpi-card is-accent">
+              <div class="upg-kpi-label">Total Steel Weight</div>
+              <div class="upg-kpi-value" id="rebar-out-kg">0 kg</div>
+              <div class="upg-kpi-sub" id="rebar-out-ton">0.000 tonnes</div>
+            </div>
+            <div class="upg-kpi-card">
+              <div class="upg-kpi-label">Total 12m Stock Bars</div>
+              <div class="upg-kpi-value" id="rebar-out-bars">0 bars</div>
+              <div class="upg-kpi-sub">Rounded up per diameter</div>
+            </div>
+            <div class="upg-kpi-card">
+              <div class="upg-kpi-label">Binding Wire (est.)</div>
+              <div class="upg-kpi-value" id="rebar-out-wire">0 kg</div>
+              <div class="upg-kpi-sub">~10 kg per tonne of steel</div>
+            </div>
+            <div class="upg-kpi-card">
+              <div class="upg-kpi-label">Estimated Steel Cost</div>
+              <div class="upg-kpi-value" id="rebar-out-cost">â€”</div>
+              <div class="upg-kpi-sub">Indicative supply benchmark</div>
+            </div>
+          </div>
+
+          <div class="upg-card">
+            <div class="upg-card-header">
+              <h3 class="upg-card-title">Procurement Summary by Bar Diameter</h3>
+            </div>
+            <div class="upg-table-wrap">
+              <table class="upg-table">
+                <thead>
+                  <tr>
+                    <th>Diameter</th>
+                    <th class="is-num">Unit Weight (kg/m)</th>
+                    <th class="is-num">Total Length (m)</th>
+                    <th class="is-num">12m Bars to Order</th>
+                    <th class="is-num">Total Weight (kg)</th>
+                    <th class="is-num">Est. Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="rebar-summary-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 3: STAIRCASE DESIGNER (2R + T = 600-650MM)
+             =============================================================== -->
+        <div class="upg-tab-panel" id="eng-panel-stair">
+          <div class="upg-split">
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Staircase Geometry Inputs</h2>
+                  <p class="upg-card-desc">Optimise comfort with Blondelâ€™s rule: 2R + T = 600â€“650 mm.</p>
+                </div>
+              </div>
+
+              <div class="upg-field">
+                <label for="stair-rise-total">Floor-to-Floor Height (mm)</label>
+                <input id="stair-rise-total" class="upg-input" type="number" min="1500" max="6000" step="25" value="3000" />
+              </div>
+
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="stair-target-riser">Target Riser R (mm)</label>
+                  <input id="stair-target-riser" class="upg-input" type="number" min="130" max="220" step="5" value="170" />
+                </div>
+                <div class="upg-field">
+                  <label for="stair-tread">Tread / Going T (mm)</label>
+                  <input id="stair-tread" class="upg-input" type="number" min="220" max="350" step="5" value="280" />
+                </div>
+              </div>
+
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="stair-width">Stair Width (mm)</label>
+                  <input id="stair-width" class="upg-input" type="number" min="850" max="2400" step="50" value="1100" />
+                </div>
+                <div class="upg-field">
+                  <label for="stair-waist">Waist Slab Thickness (mm)</label>
+                  <input id="stair-waist" class="upg-input" type="number" min="120" max="250" step="10" value="150" />
+                </div>
+              </div>
+
+              <div class="upg-field">
+                <label for="stair-layout">Flight Configuration</label>
+                <select id="stair-layout" class="upg-select">
+                  <option value="straight">Straight Single Flight</option>
+                  <option value="dogleg" selected>Dog-Leg / U-Turn (2 Flights + Mid Landing)</option>
+                </select>
+              </div>
+
+              <div id="stair-comfort-note" class="upg-note-box"></div>
+            </div>
+
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Live Section Diagram &amp; Quantities</h2>
+                  <p class="upg-card-desc">Auto-checked against Kenya Building Code residential limits.</p>
+                </div>
+                <span class="upg-status-pill is-ok" id="stair-status-pill">Comfortable</span>
+              </div>
+
+              <div class="upg-grid-4" style="margin-bottom:16px;">
+                <div class="upg-kpi-card is-accent">
+                  <div class="upg-kpi-label">Actual Riser (R)</div>
+                  <div class="upg-kpi-value" id="stair-out-r">0 mm</div>
+                  <div class="upg-kpi-sub" id="stair-out-risers-count">0 risers</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">2R + T Check</div>
+                  <div class="upg-kpi-value" id="stair-out-blondel">0 mm</div>
+                  <div class="upg-kpi-sub">Ideal: 600â€“650 mm</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">Pitch Angle</div>
+                  <div class="upg-kpi-value" id="stair-out-angle">0&deg;</div>
+                  <div class="upg-kpi-sub">Ideal: 28&deg;â€“38&deg;</div>
+                </div>
+                <div class="upg-kpi-card">
+                  <div class="upg-kpi-label">Concrete Volume</div>
+                  <div class="upg-kpi-value" id="stair-out-conc">0 m&sup3;</div>
+                  <div class="upg-kpi-sub" id="stair-out-bags">0 cement bags (C20)</div>
+                </div>
+              </div>
+
+              <div class="upg-stair-preview" id="stair-svg-wrap" style="margin-bottom:16px;"></div>
+
+              <div class="upg-table-wrap">
+                <table class="upg-table">
+                  <tbody id="stair-specs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             TAB 4: TILES, PAINT, ROOFING & MASONRY
+             =============================================================== -->
+        <div class="upg-tab-panel" id="eng-panel-finishes">
+          <div class="upg-grid-2">
+            <!-- Tiles Calculator -->
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Floor / Wall Tiles</h2>
+                  <p class="upg-card-desc">Boxes, adhesive bags &amp; grout estimate.</p>
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="tile-area">Surface Area (m&sup2;)</label>
+                  <input id="tile-area" class="upg-input" type="number" min="1" step="0.5" value="120" />
+                </div>
+                <div class="upg-field">
+                  <label for="tile-size">Tile Size (mm)</label>
+                  <select id="tile-size" class="upg-select">
+                    <option value="300x300">300 &times; 300 mm (1.08 m&sup2;/box)</option>
+                    <option value="400x400">400 &times; 400 mm (1.60 m&sup2;/box)</option>
+                    <option value="600x600" selected>600 &times; 600 mm (1.44 m&sup2;/box)</option>
+                    <option value="800x800">800 &times; 800 mm (1.28 m&sup2;/box)</option>
+                    <option value="600x1200">600 &times; 1200 mm (1.44 m&sup2;/box)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="upg-field">
+                <label for="tile-waste">Cutting Waste (%)</label>
+                <input id="tile-waste" class="upg-input" type="number" min="0" max="25" step="1" value="10" />
+              </div>
+              <div class="upg-grid-3" id="tile-results"></div>
+            </div>
+
+            <!-- Paint Calculator -->
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Interior / Exterior Paint</h2>
+                  <p class="upg-card-desc">Undercoat/primer + finish coats in 20L drums.</p>
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="paint-area">Gross Wall Area (m&sup2;)</label>
+                  <input id="paint-area" class="upg-input" type="number" min="1" step="1" value="320" />
+                </div>
+                <div class="upg-field">
+                  <label for="paint-openings">Doors/Windows Deduct (m&sup2;)</label>
+                  <input id="paint-openings" class="upg-input" type="number" min="0" step="1" value="42" />
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="paint-coats">Finish Coats</label>
+                  <input id="paint-coats" class="upg-input" type="number" min="1" max="4" step="1" value="2" />
+                </div>
+                <div class="upg-field">
+                  <label for="paint-coverage">Coverage (m&sup2;/L/coat)</label>
+                  <input id="paint-coverage" class="upg-input" type="number" min="6" max="16" step="0.5" value="10" />
+                </div>
+              </div>
+              <div class="upg-grid-3" id="paint-results"></div>
+            </div>
+
+            <!-- Roofing Sheets Calculator -->
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Roofing Sheets &amp; Accessories</h2>
+                  <p class="upg-card-desc">Pitch-adjusted slope area for Box Profile / IT5 sheets.</p>
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="roof-len">Building Length (m)</label>
+                  <input id="roof-len" class="upg-input" type="number" min="2" step="0.5" value="14" />
+                </div>
+                <div class="upg-field">
+                  <label for="roof-wid">Building Span/Width (m)</label>
+                  <input id="roof-wid" class="upg-input" type="number" min="2" step="0.5" value="10" />
+                </div>
+              </div>
+              <div class="upg-form-row-3">
+                <div class="upg-field">
+                  <label for="roof-pitch">Pitch (&deg;)</label>
+                  <input id="roof-pitch" class="upg-input" type="number" min="8" max="45" step="1" value="25" />
+                </div>
+                <div class="upg-field">
+                  <label for="roof-overhang">Overhang (m)</label>
+                  <input id="roof-overhang" class="upg-input" type="number" min="0" max="1.5" step="0.1" value="0.6" />
+                </div>
+                <div class="upg-field">
+                  <label for="roof-eff-w">Sheet Cover W (m)</label>
+                  <input id="roof-eff-w" class="upg-input" type="number" min="0.6" max="1.1" step="0.02" value="0.76" />
+                </div>
+              </div>
+              <div class="upg-grid-3" id="roof-results"></div>
+            </div>
+
+            <!-- Masonry Stones / Blocks Calculator -->
+            <div class="upg-card">
+              <div class="upg-card-header">
+                <div>
+                  <h2 class="upg-card-title">Masonry Stones / Blocks</h2>
+                  <p class="upg-card-desc">Kenyan 200&times;400mm machine-cut stones + mortar mix.</p>
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="mas-len">Total Wall Length (m)</label>
+                  <input id="mas-len" class="upg-input" type="number" min="1" step="0.5" value="65" />
+                </div>
+                <div class="upg-field">
+                  <label for="mas-hgt">Wall Height (m)</label>
+                  <input id="mas-hgt" class="upg-input" type="number" min="1" step="0.1" value="3.0" />
+                </div>
+              </div>
+              <div class="upg-form-row">
+                <div class="upg-field">
+                  <label for="mas-open">Openings Deduction (m&sup2;)</label>
+                  <input id="mas-open" class="upg-input" type="number" min="0" step="0.5" value="24" />
+                </div>
+                <div class="upg-field">
+                  <label for="mas-type">Block / Stone Type</label>
+                  <select id="mas-type" class="upg-select">
+                    <option value="stone200" selected>Machine-Cut Stone 200&times;400mm (12.5/m&sup2;)</option>
+                    <option value="stone150">Machine-Cut Stone 150&times;400mm (12.5/m&sup2;)</option>
+                    <option value="block200">Hollow Block 200&times;400mm (12.5/m&sup2;)</option>
+                    <option value="brick">Clay Brick 90&times;215mm (52/m&sup2;)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="upg-grid-3" id="mas-results"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+      <script type="module" src="js/core/ui.js"></script>
+  <script src="js/modules/engineering.js"></script>
+</body>
+</html>

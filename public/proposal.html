@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="amber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Proposal &amp; Presentation Sheet (A4/A3 PDF) | ApexStruct Studio</title>
+  <meta name="description" content="Generate branded A4 or A3 printable client design proposals with 2D floorplan snapshot, 3D elevation render, room area schedule, House + Compound BOQ, payment milestones &amp; signature blocks." />
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexStruct" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/upgrades.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="upg-hero no-print">
+      <div class="container">
+        <div class="upg-hero-inner">
+          <div class="upg-hero-copy">
+            <span class="upg-kicker">Client Presentation Pack</span>
+            <h1 class="upg-hero-title">Proposal &amp; Presentation Sheet (A4 / A3 PDF)</h1>
+            <p class="upg-hero-subtitle">
+              Auto-pull your active CAD floorplan, compound BOQ, room area schedule, and 2D/3D snapshots into a clean,
+              branded ApexStruct Studio client proposal ready to print or save as PDF.
+            </p>
+          </div>
+          <div class="upg-hero-actions">
+            <a class="btn btn-secondary btn-sm" href="studio.html">Open 2D CAD</a>
+            <a class="btn btn-secondary btn-sm" href="viewer3d.html">Open 3D Viewer</a>
+            <button type="button" class="btn btn-outline btn-sm" id="prop-export-csv">Export BOQ CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="prop-print-btn">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="upg-section">
+      <div class="container">
+        <div class="prop-layout">
+          <!-- Controls Sidebar (hidden on print) -->
+          <aside class="prop-controls upg-card no-print">
+            <div class="upg-card-header">
+              <div>
+                <h2 class="upg-card-title">Proposal Builder</h2>
+                <p class="upg-card-desc">Changes update the sheet live.</p>
+              </div>
+            </div>
+
+            <div class="upg-field">
+              <label for="prop-source-project">Design Data Source</label>
+              <select id="prop-source-project" class="upg-select"></select>
+            </div>
+
+            <div class="upg-form-row">
+              <div class="upg-field">
+                <label for="prop-paper">Sheet Size</label>
+                <select id="prop-paper" class="upg-select">
+                  <option value="a4" selected>A4 Presentation</option>
+                  <option value="a3">A3 Wide Sheet</option>
+                </select>
+              </div>
+              <div class="upg-field">
+                <label for="prop-currency">Currency</label>
+                <select id="prop-currency" class="upg-select">
+                  <option value="KES">KES</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="AED">AED</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="upg-field">
+              <label for="prop-title">Project Title</label>
+              <input id="prop-title" class="upg-input" type="text" value="Proposed Residential Villa &amp; Gated Compound" />
+            </div>
+
+            <div class="upg-form-row">
+              <div class="upg-field">
+                <label for="prop-client">Client Name</label>
+                <input id="prop-client" class="upg-input" type="text" placeholder="e.g., Eng. J. Mwangi" />
+              </div>
+              <div class="upg-field">
+                <label for="prop-location">Site Location / L.R.</label>
+                <input id="prop-location" class="upg-input" type="text" placeholder="e.g., Karen, Nairobi" />
+              </div>
+            </div>
+
+            <div class="upg-form-row">
+              <div class="upg-field">
+                <label for="prop-ref">Proposal Ref No.</label>
+                <input id="prop-ref" class="upg-input" type="text" />
+              </div>
+              <div class="upg-field">
+                <label for="prop-validity">Valid For (Days)</label>
+                <input id="prop-validity" class="upg-input" type="number" min="7" max="180" value="30" />
+              </div>
+            </div>
+
+            <div class="upg-form-row">
+              <div class="upg-field">
+                <label for="prop-tier">Finish Tier</label>
+                <select id="prop-tier" class="upg-select">
+                  <option value="economy">Economy</option>
+                  <option value="standard" selected>Standard</option>
+                  <option value="executive">Executive</option>
+                  <option value="luxury">Luxury</option>
+                </select>
+              </div>
+              <div class="upg-field">
+                <label for="prop-floors">No. of Storeys</label>
+                <input id="prop-floors" class="upg-input" type="number" min="1" max="8" value="1" />
+              </div>
+            </div>
+
+            <div class="upg-form-row">
+              <div class="upg-field">
+                <label for="prop-cont">Contingency (%)</label>
+                <input id="prop-cont" class="upg-input" type="number" min="0" max="25" value="10" />
+              </div>
+              <div class="upg-field">
+                <label for="prop-fees">Prof. Fees (%)</label>
+                <input id="prop-fees" class="upg-input" type="number" min="0" max="20" value="8" />
+              </div>
+            </div>
+
+            <div class="upg-field">
+              <label for="prop-summary-text">Executive Brief / Scope Notes</label>
+              <textarea id="prop-summary-text" class="upg-textarea">Full architectural concept, structural design, compound perimeter wall, hardscape paving, landscaped lawn, and design-build cost estimate prepared for preliminary client approval.</textarea>
+            </div>
+
+            <div class="upg-card upg-card-compact" style="margin-bottom:14px;">
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px;">2D &amp; 3D Snapshot Images</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-align:center;">
+                  Upload 2D Plan PNG/JPG
+                  <input type="file" id="prop-upload-2d" accept="image/*" style="display:none;" />
+                </label>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-align:center;">
+                  Upload 3D Render PNG/JPG
+                  <input type="file" id="prop-upload-3d" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" id="prop-clear-snaps">Clear Saved Snapshots</button>
+              </div>
+            </div>
+
+            <div class="upg-card upg-card-compact" style="margin-bottom:14px;">
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px;">Visible Sections</div>
+              <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; margin-bottom:6px; cursor:pointer;">
+                <input type="checkbox" id="prop-show-snaps" checked /> 2D &amp; 3D Visuals
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; margin-bottom:6px; cursor:pointer;">
+                <input type="checkbox" id="prop-show-rooms" checked /> Room Area Schedule
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; margin-bottom:6px; cursor:pointer;">
+                <input type="checkbox" id="prop-show-boq" checked /> House &amp; Compound BOQ
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; margin-bottom:6px; cursor:pointer;">
+                <input type="checkbox" id="prop-show-milestones" checked /> Payment Milestones
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; cursor:pointer;">
+                <input type="checkbox" id="prop-show-sigs" checked /> Signature Block
+              </label>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="prop-print-btn-side">Print / Save as PDF</button>
+              <a class="btn btn-secondary btn-sm" id="prop-wa-btn" target="_blank" rel="noopener" style="text-align:center;" href="https://wa.me/254745453169">
+                Share Summary on WhatsApp
+              </a>
+            </div>
+          </aside>
+
+          <!-- Live Printable Proposal Sheet -->
+          <div class="prop-sheet-wrap">
+            <article class="prop-sheet" id="prop-sheet">
+              <!-- Branded Banner -->
+              <header class="prop-banner">
+                <div class="prop-brand-mark">
+                  <div class="prop-brand-badge">AS</div>
+                  <div>
+                    <h2 class="prop-brand-name">ApexStruct Studio</h2>
+                    <p class="prop-brand-sub">Architecture &bull; Structural Engineering &bull; Design-Build</p>
+                  </div>
+                </div>
+                <div class="prop-contact-block">
+                  <div><strong>Tel / WhatsApp:</strong> +254 745 453 169</div>
+                  <div><strong>Email:</strong> cointechke@gmail.com</div>
+                  <div><strong>Kenya:</strong> Nairobi &bull; Regional Design-Build</div>
+                </div>
+              </header>
+
+              <div class="prop-body">
+                <!-- Title & Quote Metadata -->
+                <div style="margin-bottom:14px;">
+                  <div style="font-size:0.72rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#b45309; margin-bottom:4px;">
+                    Preliminary Architectural &amp; Cost Proposal
+                  </div>
+                  <h1 id="sheet-title" style="margin:0; font-size:1.55rem; line-height:1.2; color:#0f172a;">
+                    Proposed Residential Villa &amp; Gated Compound
+                  </h1>
+                </div>
+
+                <div class="prop-meta-grid">
+                  <div>
+                    <div class="prop-meta-label">Prepared For</div>
+                    <div class="prop-meta-val" id="sheet-client">Valued Client</div>
+                  </div>
+                  <div>
+                    <div class="prop-meta-label">Site Location</div>
+                    <div class="prop-meta-val" id="sheet-location">To Be Confirmed</div>
+                  </div>
+                  <div>
+                    <div class="prop-meta-label">Reference No.</div>
+                    <div class="prop-meta-val" id="sheet-ref">APX-PROP-001</div>
+                  </div>
+                  <div>
+                    <div class="prop-meta-label">Date / Validity</div>
+                    <div class="prop-meta-val" id="sheet-date">â€”</div>
+                  </div>
+                </div>
+
+                <!-- Executive Brief -->
+                <div id="sheet-brief" style="font-size:0.9rem; line-height:1.6; color:#334155; margin-bottom:18px;"></div>
+
+                <!-- KPIs -->
+                <div class="upg-grid-4" style="margin-bottom:18px;" id="sheet-kpis"></div>
+
+                <!-- 2D & 3D Snapshots -->
+                <section id="sheet-sec-snaps">
+                  <div class="prop-section-title">
+                    <span>Architectural Visuals</span>
+                    <span style="font-size:0.72rem; font-weight:600; color:#64748b;">2D Plan &amp; 3D Elevation</span>
+                  </div>
+                  <div class="prop-snapshots">
+                    <div class="prop-snap-box">
+                      <div class="prop-snap-cap"><span>2D Floor Plan &amp; Site Layout</span><span>Scale: CAD</span></div>
+                      <div class="prop-snap-img-wrap" id="sheet-snap-2d"></div>
+                    </div>
+                    <div class="prop-snap-box">
+                      <div class="prop-snap-cap"><span>3D Perspective / Elevation</span><span>Interactive Model</span></div>
+                      <div class="prop-snap-img-wrap" id="sheet-snap-3d"></div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Room Schedule -->
+                <section id="sheet-sec-rooms">
+                  <div class="prop-section-title">
+                    <span>Room Area Schedule</span>
+                    <span id="sheet-room-total" style="font-size:0.76rem; color:#475569;"></span>
+                  </div>
+                  <div class="upg-table-wrap">
+                    <table class="upg-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Space / Room Name</th>
+                          <th class="is-num">Width (m)</th>
+                          <th class="is-num">Depth (m)</th>
+                          <th class="is-num">Area (m&sup2;)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sheet-rooms-body"></tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- House + Compound BOQ -->
+                <section id="sheet-sec-boq">
+                  <div class="prop-section-title">
+                    <span>Preliminary Cost Estimate (House + Compound)</span>
+                    <span id="sheet-tier-badge" style="font-size:0.74rem; color:#475569;"></span>
+                  </div>
+                  <div id="sheet-boq-body"></div>
+                </section>
+
+                <!-- Payment Milestones -->
+                <section id="sheet-sec-milestones">
+                  <div class="prop-section-title">
+                    <span>Suggested Payment Milestones</span>
+                    <span style="font-size:0.72rem; font-weight:600; color:#64748b;">Subject to Final Contract</span>
+                  </div>
+                  <div class="upg-table-wrap">
+                    <table class="upg-table">
+                      <thead>
+                        <tr>
+                          <th>Stage</th>
+                          <th>Milestone Description</th>
+                          <th class="is-num">Share</th>
+                          <th class="is-num">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sheet-milestones-body"></tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- Signatures -->
+                <section id="sheet-sec-sigs">
+                  <div class="prop-section-title">
+                    <span>Authorisation &amp; Acceptance</span>
+                  </div>
+                  <div class="prop-signatures">
+                    <div>
+                      <div class="prop-sig-line">Client Signature &amp; Date</div>
+                    </div>
+                    <div>
+                      <div class="prop-sig-line">Lead Architect (BORAQS)</div>
+                    </div>
+                    <div>
+                      <div class="prop-sig-line">Structural Engineer (EBK)</div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <footer class="prop-footer">
+                <span>ApexStruct Studio &bull; Preliminary Proposal &amp; Budgetary Estimate (not a final IFC construction drawing).</span>
+                <span>+254 745 453 169 &bull; cointechke@gmail.com</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+      <script type="module" src="js/core/ui.js"></script>
+  <script src="js/core/project-store.js"></script>
+  <script src="js/modules/compound-boq.js"></script>
+  <script src="js/modules/proposal.js"></script>
+</body>
+</html>

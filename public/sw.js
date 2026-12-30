@@ -1,10 +1,11 @@
 ﻿/* ==========================================================================
-   ApexStruct Studio â€” Progressive Web App Service Worker (v2)
-   Bumped to v2 so installed PC & mobile apps automatically pull the new
-   CAD Pro colouring system, 26+ object library & multi-part 3D Viewer!
+   ApexStruct Studio — Progressive Web App Service Worker (v5)
+   Includes all core platform assets + Upgrades #1–#7:
+   Multi-Project Library, WhatsApp Share, Compound & Yard BOQ, Engineering
+   Calculator, NCA Approvals Checklist, A4/A3 Proposal PDF, Walkthrough & HUD.
    ========================================================================== */
 
-const CACHE_VERSION = "apexstruct-pwa-v4";
+const CACHE_VERSION = "apexstruct-pwa-v5";
 const OFFLINE_URL = "./offline.html";
 
 const PRECACHE_URLS = [
@@ -15,6 +16,9 @@ const PRECACHE_URLS = [
   "./studio.html",
   "./viewer3d.html",
   "./calculator.html",
+  "./engineering.html",
+  "./approvals.html",
+  "./proposal.html",
   "./portal.html",
   "./about.html",
   "./contact.html",
@@ -30,16 +34,24 @@ const PRECACHE_URLS = [
   "./css/components.css",
   "./css/pages.css",
   "./css/responsive.css",
+  "./css/upgrades.css",
   "./js/data/projects.js",
   "./js/data/services.js",
   "./js/data/materials.js",
   "./js/core/api.js",
   "./js/core/ui.js",
   "./js/core/charts.js",
+  "./js/core/project-store.js",
   "./js/modules/portfolio.js",
   "./js/modules/studio.js",
+  "./js/modules/studio-upgrades.js",
   "./js/modules/viewer3d.js",
+  "./js/modules/viewer3d-upgrades.js",
   "./js/modules/calculator.js",
+  "./js/modules/compound-boq.js",
+  "./js/modules/engineering.js",
+  "./js/modules/approvals.js",
+  "./js/modules/proposal.js",
   "./js/modules/portal.js",
   "./js/modules/contact.js",
   "./js/modules/admin.js"
@@ -106,7 +118,7 @@ self.addEventListener("fetch", (event) => {
           const cachedPage = await caches.match(request, { ignoreSearch: true });
           if (cachedPage) return cachedPage;
           const fallback = await caches.match(OFFLINE_URL);
-          return fallback || new Response("Offline â€” please reconnect to view this page.", { status: 503 });
+          return fallback || new Response("Offline — please reconnect to view this page.", { status: 503 });
         })
     );
     return;
