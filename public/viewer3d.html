@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Orbit &amp; Elevation Viewer — ApexStruct Studio</title>
-  <meta name="description" content="Inspect your coloured ApexStruct 2D floor plans and 26+ architectural objects in interactive 3D from any angle — orbit 360°, apply material palettes, view elevations, extrude storeys, and export PNG or .OBJ models." />
+  <meta name="description" content="Inspect your coloured ApexStruct 2D floor plans and 50+ architectural, yard, landscape &amp; MEP objects in interactive 3D from any angle — orbit 360°, walk through eye-level in Day/Sunset/Night lighting, view room labels, extrude storeys, and export PNG or .OBJ models." />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/upgrades.css" />
   <meta name="theme-color" content="#0b1929" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,11 +30,12 @@
         <div class="cad-topbar-group">
           <span class="badge badge-brand">3D VIEWER PRO</span>
           <a href="studio.html" class="btn btn-outline btn-xs">&larr; Back to 2D CAD</a>
-          <button type="button" class="btn btn-outline btn-xs" id="v3d-reload-studio" title="Reload latest coloured 2D floor plan & objects">
+          <button type="button" class="btn btn-outline btn-xs" id="v3d-reload-studio" title="Reload latest coloured 2D floor plan &amp; objects">
             Sync 2D Plan
           </button>
           <select id="v3d-template-select" class="form-select" style="width:auto;padding:4px 10px;font-size:12px;" aria-label="Load 3D sample template">
             <option value="">Sample Model...</option>
+            <option value="compound">Full Gated Compound &amp; Yard</option>
             <option value="villa">Modern 3BR Courtyard Villa</option>
             <option value="office">Commercial Office Suite</option>
           </select>
@@ -231,6 +233,9 @@
             <div class="flex flex-col gap-2">
               <a href="studio.html" class="btn btn-outline btn-sm btn-block">Edit Colours &amp; Objects in 2D</a>
               <a href="calculator.html" class="btn btn-primary btn-sm btn-block">Estimate Full BOQ Cost</a>
+              <a href="proposal.html" class="btn btn-secondary btn-sm btn-block">Client Proposal Sheet (PDF)</a>
+              <a href="engineering.html" class="btn btn-outline btn-sm btn-block">Concrete / Rebar / Stair Tools</a>
+              <a href="approvals.html" class="btn btn-outline btn-sm btn-block">Kenya NCA Approval Checklist</a>
               <a href="contact.html" class="btn btn-soft btn-sm btn-block">Send to Our Engineers</a>
             </div>
           </div>
@@ -240,7 +245,7 @@
       <!-- Bottom Status Bar -->
       <div class="cad-statusbar">
         <span>OBJECTS: <strong>TREES • POOL • CAR • SOLAR • TANKS • FURNITURE</strong></span>
-        <span>TIP: Turn <strong>Roof Slab</strong> off to peek inside coloured rooms</span>
+        <span>TIP: Click <strong>Walkthrough (1.6m)</strong> to walk inside in Day, Sunset or Night Lights</span>
         <span>EXPORT: <strong>.OBJ</strong> opens in Blender, SketchUp &amp; AutoCAD</span>
       </div>
     </section>
@@ -248,7 +253,9 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/core/project-store.js"></script>
   <script type="module" src="js/core/ui.js"></script>
   <script type="module" src="js/modules/viewer3d.js"></script>
+  <script type="module" src="js/modules/viewer3d-upgrades.js"></script>
 </body>
 </html>
