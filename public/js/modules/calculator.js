@@ -1,7 +1,8 @@
 /* ==========================================================================
    ApexStruct Studio — BOQ & Construction Cost Estimator Engine (ES Module)
    Rebuilt cleanly to match public/js/data/materials.js, core/ui.js,
-   core/charts.js, core/api.js + Upgrade #2 Compound & Yard -> BOQ tab.
+   core/charts.js, core/api.js + Upgrade #2 Compound & Yard -> BOQ tab
+   + Automatic #tab-... URL hash tab activation (e.g. #tab-compound-boq).
    ========================================================================== */
 
 import {
@@ -116,6 +117,57 @@ function applyUrlDeepLink() {
   const nameParam = params.get("name");
   if (nameParam && byId("calc-project-name")) {
     byId("calc-project-name").value = nameParam;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hash-Based Tab Activation (e.g. calculator.html#tab-compound-boq)
+   -------------------------------------------------------------------------- */
+function activateTabById(targetId, shouldScroll = true) {
+  if (!targetId) return false;
+  const tabBtn = document.querySelector(`[data-tab-target="${targetId}"]`);
+  const panel = byId(targetId);
+  if (!tabBtn || !panel) return false;
+
+  const group = tabBtn.closest("[data-tabs]");
+  if (group) {
+    group.querySelectorAll("[data-tab-target]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn === tabBtn);
+    });
+  }
+
+  const scope = tabBtn.closest("[data-tab-scope]") || document;
+  scope.querySelectorAll(".tab-panel").forEach((item) => {
+    item.classList.toggle("is-active", item.id === targetId);
+  });
+
+  if (targetId === "tab-compound-boq") {
+    renderCompoundBoqTab();
+  }
+
+  window.dispatchEvent(new CustomEvent("apex:tabchange", { detail: { targetId } }));
+
+  if (shouldScroll) {
+    const scrollAnchor = group || panel;
+    scrollAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return true;
+}
+
+function activateTabFromHash() {
+  const rawHash = (window.location.hash || "").replace(/^#/, "").trim();
+  if (!rawHash) return;
+
+  const allowedTabs = new Set([
+    "tab-boq-lines",
+    "tab-material-qty",
+    "tab-rate-catalog",
+    "tab-saved-snapshots",
+    "tab-compound-boq"
+  ]);
+
+  if (allowedTabs.has(rawHash)) {
+    activateTabById(rawHash, true);
   }
 }
 
@@ -692,6 +744,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* Keep URL hash in sync when user clicks tabs manually */
+  window.addEventListener("apex:tabchange", (ev) => {
+    const id = ev.detail && ev.detail.targetId;
+    if (id && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${id}`);
+    }
+    if (id === "tab-compound-boq") {
+      renderCompoundBoqTab();
+    }
+  });
+
+  window.addEventListener("hashchange", activateTabFromHash);
+
   window.addEventListener("apex:currency", () => {
     recalculateAll();
     renderSavedSnapshots();
@@ -699,4 +764,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   recalculateAll();
   renderSavedSnapshots();
+
+  /* Defer slightly so ui.js finishes bootApp() / initTabs() first */
+  setTimeout(activateTabFromHash, 80);
 });
